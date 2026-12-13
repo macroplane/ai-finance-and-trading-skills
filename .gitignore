@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
+runs/
+answer.md
+result.json
+.agents/
+.claude/
+.gemini/
+skills-lock.json
