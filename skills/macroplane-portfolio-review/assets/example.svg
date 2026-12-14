@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="564" viewBox="0 0 960 564" role="img" aria-labelledby="title desc">
+<title id="title">One stock drives 43% of modeled risk</title>
+<desc id="desc">The supplier makes up 24% of capital and contributes 43% of value at risk.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="564" rx="20" fill="#101b2d"/>
+<rect x="40" y="40" width="4" height="9" rx="2" fill="#ff947c"/>
+<rect x="47" y="34" width="4" height="15" rx="2" fill="#ff947c"/>
+<rect x="54" y="28" width="4" height="21" rx="2" fill="#ff947c"/>
+<text x="72" y="46" fill="#ff947c" font-size="15" font-weight="700" text-anchor="start">MACROPLANE   /   02    PORTFOLIO REVIEW</text>
+<text x="920" y="46" fill="#a9b9d0" font-size="14" font-weight="700" text-anchor="end">SYNTHETIC EXAMPLE</text>
+<text x="40" y="94" fill="#f4f7fc" font-size="34" font-weight="700" text-anchor="start">One stock drives 43% of modeled risk</text>
+<text x="40" y="128" fill="#a9b9d0" font-size="20" font-weight="400" text-anchor="start">Share of account value versus contribution to one-day 95% historical VaR</text>
+<rect x="244" y="160" width="22" height="10" rx="3" fill="#99a9ff"/>
+<text x="276" y="172" fill="#99a9ff" font-size="18" font-weight="700" text-anchor="start">Account weight</text>
+<rect x="499" y="160" width="22" height="10" rx="3" fill="#ff947c"/>
+<text x="531" y="172" fill="#ff947c" font-size="18" font-weight="700" text-anchor="start">Share of VaR</text>
+<path d="M244 192 L244 462" fill="none" stroke="#2c3b52" stroke-width="1" stroke-dasharray="none"/>
+<text x="244" y="486" fill="#a9b9d0" font-size="16" font-weight="400" text-anchor="middle">0%</text>
+<path d="M364 192 L364 462" fill="none" stroke="#2c3b52" stroke-width="1" stroke-dasharray="none"/>
+<text x="364" y="486" fill="#a9b9d0" font-size="16" font-weight="400" text-anchor="middle">10%</text>
+<path d="M484 192 L484 462" fill="none" stroke="#2c3b52" stroke-width="1" stroke-dasharray="none"/>
+<text x="484" y="486" fill="#a9b9d0" font-size="16" font-weight="400" text-anchor="middle">20%</text>
+<path d="M604 192 L604 462" fill="none" stroke="#2c3b52" stroke-width="1" stroke-dasharray="none"/>
+<text x="604" y="486" fill="#a9b9d0" font-size="16" font-weight="400" text-anchor="middle">30%</text>
+<path d="M724 192 L724 462" fill="none" stroke="#2c3b52" stroke-width="1" stroke-dasharray="none"/>
+<text x="724" y="486" fill="#a9b9d0" font-size="16" font-weight="400" text-anchor="middle">40%</text>
+<path d="M844 192 L844 462" fill="none" stroke="#2c3b52" stroke-width="1" stroke-dasharray="none"/>
+<text x="844" y="486" fill="#a9b9d0" font-size="16" font-weight="400" text-anchor="middle">50%</text>
+<text x="40" y="223" fill="#f4f7fc" font-size="20" font-weight="700" text-anchor="start">Supplier</text>
+<rect x="244" y="202" width="288" height="12" rx="3" fill="#99a9ff"/>
+<text x="542" y="214" fill="#99a9ff" font-size="17" font-weight="700" text-anchor="start">24%</text>
+<rect x="244" y="221" width="516" height="12" rx="3" fill="#ff947c"/>
+<text x="770" y="233" fill="#ff947c" font-size="17" font-weight="700" text-anchor="start">43%</text>
+<text x="40" y="278" fill="#f4f7fc" font-size="20" font-weight="400" text-anchor="start">Software</text>
+<rect x="244" y="257" width="216" height="12" rx="3" fill="#99a9ff"/>
+<text x="470" y="269" fill="#99a9ff" font-size="17" font-weight="700" text-anchor="start">18%</text>
+<rect x="244" y="276" width="252" height="12" rx="3" fill="#ff947c"/>
+<text x="506" y="288" fill="#ff947c" font-size="17" font-weight="700" text-anchor="start">21%</text>
+<text x="40" y="333" fill="#f4f7fc" font-size="20" font-weight="400" text-anchor="start">Health care</text>
+<rect x="244" y="312" width="192" height="12" rx="3" fill="#99a9ff"/>
+<text x="446" y="324" fill="#99a9ff" font-size="17" font-weight="700" text-anchor="start">16%</text>
+<rect x="244" y="331" width="168" height="12" rx="3" fill="#ff947c"/>
+<text x="422" y="343" fill="#ff947c" font-size="17" font-weight="700" text-anchor="start">14%</text>
+<text x="40" y="388" fill="#f4f7fc" font-size="20" font-weight="400" text-anchor="start">World equity fund</text>
+<rect x="244" y="367" width="480" height="12" rx="3" fill="#99a9ff"/>
+<text x="734" y="379" fill="#99a9ff" font-size="17" font-weight="700" text-anchor="start">40%</text>
+<rect x="244" y="386" width="264" height="12" rx="3" fill="#ff947c"/>
+<text x="518" y="398" fill="#ff947c" font-size="17" font-weight="700" text-anchor="start">22%</text>
+<text x="40" y="443" fill="#f4f7fc" font-size="20" font-weight="400" text-anchor="start">Cash</text>
+<rect x="244" y="422" width="24" height="12" rx="3" fill="#99a9ff"/>
+<text x="278" y="434" fill="#99a9ff" font-size="17" font-weight="700" text-anchor="start">2%</text>
+<text x="254" y="453" fill="#ff947c" font-size="17" font-weight="700" text-anchor="start">0%</text>
+<path d="M40 504 L920 504" fill="none" stroke="#2c3b52" stroke-width="1" stroke-dasharray="none"/>
+<text x="40" y="541" fill="#a9b9d0" font-size="18" font-weight="400" text-anchor="start">The supplier’s risk share exceeds its weight by 19 percentage points. All positions are covered.</text>
+</g>
+</svg>

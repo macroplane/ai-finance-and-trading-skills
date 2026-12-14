@@ -37,3 +37,7 @@ JSON
 3. For `run_portfolio_optimization` choose the objective explicitly. Test constraints such as `cash_min_pct`, `max_turnover_pct`, `locked`, `bounds` and `trading_cost_bps`. A global per-name cap can also constrain funds. Check feasibility, convergence, actual weights and trading costs. Never silently relax a mandate. A solver optimum depends on its inputs.
 4. For existing targets use `list_portfolio_models` then `get_portfolio_model_drift` with `model_id` and `portfolio_id`. Compare `bands` with `full` or `min_tracking` (requires `max_turnover_pct`). For explicit hedge questions use `run_portfolio_hedge` and compare walk-forward versus fitted effectiveness. Explain short exposure, borrowing costs, margin and basis risk.
 5. Report what changed, what stayed fixed, the trade-off and which evidence could change the choice. Verify weights reconcile to 100% within rounding, purchases are funded and projected costs fit. Prefer conditional options when key suitability inputs are missing.
+
+## Worked example
+
+[Run the cash and interest comparison](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

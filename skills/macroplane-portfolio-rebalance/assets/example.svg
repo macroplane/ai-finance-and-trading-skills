@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="498" viewBox="0 0 960 498" role="img" aria-labelledby="title desc">
+<title id="title">How much cash can move into a fund?</title>
+<desc id="desc">A $30,000 purchase leaves exactly the reserve. A $40,000 purchase falls $10,000 short.</desc>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="960" height="498" rx="20" fill="#101b2d"/>
+<rect x="40" y="40" width="4" height="9" rx="2" fill="#ffd17f"/>
+<rect x="47" y="34" width="4" height="15" rx="2" fill="#ffd17f"/>
+<rect x="54" y="28" width="4" height="21" rx="2" fill="#ffd17f"/>
+<text x="72" y="46" fill="#ffd17f" font-size="15" font-weight="700" text-anchor="start">MACROPLANE   /   03    REBALANCING</text>
+<text x="920" y="46" fill="#a9b9d0" font-size="14" font-weight="700" text-anchor="end">SYNTHETIC EXAMPLE</text>
+<text x="40" y="94" fill="#f4f7fc" font-size="34" font-weight="700" text-anchor="start">How much cash can move into a fund?</text>
+<text x="40" y="128" fill="#a9b9d0" font-size="20" font-weight="400" text-anchor="start">Combined broker and bank cash after a purchase, with a $32,000 reserve</text>
+<text x="40" y="180" fill="#a9b9d0" font-size="15" font-weight="700" text-anchor="start">FUND BUY</text>
+<text x="192" y="180" fill="#a9b9d0" font-size="15" font-weight="700" text-anchor="start">CASH LEFT</text>
+<text x="920" y="180" fill="#a9b9d0" font-size="15" font-weight="700" text-anchor="end">INTEREST LOST / YR</text>
+<text x="40" y="225" fill="#f4f7fc" font-size="21" font-weight="700" text-anchor="start">$0</text>
+<rect x="192" y="205" width="496" height="26" rx="5" fill="#2c3b52"/>
+<rect x="192" y="205" width="496" height="26" rx="5" fill="#55e3c0"/>
+<text x="676" y="224" fill="#101b2d" font-size="18" font-weight="700" text-anchor="end">$62,000</text>
+<text x="920" y="225" fill="#f4f7fc" font-size="21" font-weight="700" text-anchor="end">$0</text>
+<text x="40" y="277" fill="#f4f7fc" font-size="21" font-weight="700" text-anchor="start">$10,000</text>
+<rect x="192" y="257" width="496" height="26" rx="5" fill="#2c3b52"/>
+<rect x="192" y="257" width="416" height="26" rx="5" fill="#55e3c0"/>
+<text x="596" y="276" fill="#101b2d" font-size="18" font-weight="700" text-anchor="end">$52,000</text>
+<text x="920" y="277" fill="#f4f7fc" font-size="21" font-weight="700" text-anchor="end">$0</text>
+<text x="40" y="329" fill="#f4f7fc" font-size="21" font-weight="700" text-anchor="start">$30,000</text>
+<rect x="192" y="309" width="496" height="26" rx="5" fill="#2c3b52"/>
+<rect x="192" y="309" width="256" height="26" rx="5" fill="#55e3c0"/>
+<text x="436" y="328" fill="#101b2d" font-size="18" font-weight="700" text-anchor="end">$32,000</text>
+<text x="920" y="329" fill="#f4f7fc" font-size="21" font-weight="700" text-anchor="end">$800</text>
+<text x="40" y="381" fill="#f4f7fc" font-size="21" font-weight="700" text-anchor="start">$40,000</text>
+<rect x="192" y="361" width="496" height="26" rx="5" fill="#2c3b52"/>
+<rect x="192" y="361" width="176" height="26" rx="5" fill="#ff947c"/>
+<text x="356" y="380" fill="#101b2d" font-size="18" font-weight="700" text-anchor="end">$22,000</text>
+<text x="920" y="381" fill="#f4f7fc" font-size="21" font-weight="700" text-anchor="end">$1,200</text>
+<path d="M448 193 L448 399" fill="none" stroke="#ffd17f" stroke-width="3" stroke-dasharray="5 4"/>
+<text x="448" y="419" fill="#ffd17f" font-size="18" font-weight="700" text-anchor="middle">$32k reserve</text>
+<path d="M40 438 L920 438" fill="none" stroke="#2c3b52" stroke-width="1" stroke-dasharray="none"/>
+<text x="40" y="475" fill="#a9b9d0" font-size="18" font-weight="400" text-anchor="start">The first $10,000 comes from idle cash. Each additional $1,000 costs $40 in annual interest.</text>
+</g>
+</svg>

@@ -1,0 +1,10 @@
+{
+  "broker_nav": 100000,
+  "broker_cash": 2000,
+  "funds": 40000,
+  "outside_cash": 60000,
+  "yield_balance": 50000,
+  "annual_pct": 4,
+  "reserve": 32000,
+  "purchases": [10000, 30000, 40000]
+}

@@ -23,3 +23,7 @@ Use the user's authenticated Macroplane MCP connection at `https://macroplane.co
 - State the strongest evidence for and against the claim. Label reported facts, management guidance, estimates and assumptions separately.
 - Build a bear, base and bull sensitivity around one or two measurable drivers when inputs permit. Show the arithmetic, valuation date and implied expectations. For enterprise multiples bridge enterprise value to equity using net debt and other claims, then divide by diluted shares. Without reliable inputs give the break-even condition instead of a price target.
 - Identify the next disclosure to check, what would invalidate the thesis and how that would affect sizing. Make uncertainty explicit when evidence conflicts or is unavailable. Verify units, dates and source links before answering. Keep research separate from trading or saving a thesis.
+
+## Worked example
+
+[Work backward from the price to the operating assumptions](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

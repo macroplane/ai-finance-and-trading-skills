@@ -29,3 +29,7 @@ For live analysis, use authenticated Macroplane MCP at `https://macroplane.com/m
 **What return should I plan for?** Compare `get_portfolio_expected_returns` with `method` set to `capm` and `black_litterman` on the same inputs. Inspect risk-free rate, equity premium, consensus confidence, overrides, clipped targets and `get_portfolio_forecasts` coverage. Investigate disagreement before relying on either estimate. A large target gap after a fall may reflect stale estimates.
 
 End with the strongest supported conclusion, its main limitation and a test that could reverse it. Verify that no volatility, bias, scenario or historical return has been presented as an unconditional forecast.
+
+## Worked example
+
+[Read the replay and calculate drawdown](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

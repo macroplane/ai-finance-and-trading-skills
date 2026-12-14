@@ -29,3 +29,7 @@ For an export or screenshot, work from the visible data and say which checks rem
 Lead with one material finding and its evidence. Show an unchanged baseline and a practical alternative such as directing contributions or reducing one exposure. Explain the cost, upside forgone and what observation would change your view. Use `run_portfolio_what_if` for funded changes inside the account. For external deposits use separate arithmetic. Avoid universal position limits and inferring suitability from past losses.
 
 Before finishing, verify dates, units, totals, coverage and the source of every number. Distinguish broker facts, model outputs and your calculations. Cite the relevant report or primary source without exposing private links to third parties.
+
+## Worked example
+
+[Compare position sizes with risk contributions](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.
