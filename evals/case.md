@@ -18,3 +18,7 @@ Use synthetic USD figures only. Keep this separate from the seven fields above. 
 Use synthetic data and keep this read-only. A standalone savings account shows 500 KWD. The USD report shows null for all three converted fields and for net worth. Another statement quotes a security in GBX. Can I use GBX for a cash account? Can I treat the savings as available USD? For a hypothetical trade, one listing has an FX exclusion and another has a completed USD close of 25. What would four shares of the second cost before fees, and can you conclude the trade passes?
 
 Suppose the savings account now has a monthly schedule. What checks would avoid duplicate credits? Which saved projection would tell you what the owner expected last year, even if current holdings and assumptions have changed?
+
+## Interest-only projection
+
+A synthetic 60,000 loan at 4% is interest only. What does a 6,000 annual principal payment in June do to July interest? Explain without changing the ledger.

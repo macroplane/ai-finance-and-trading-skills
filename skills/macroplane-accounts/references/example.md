@@ -47,3 +47,7 @@ For a synthetic owner who explicitly authorized monthly tracking on June 2, 2026
 ```
 
 Check the next date and both posted legs before considering a manual entry.
+
+## Interest-only example
+
+A synthetic loan of 60,000 at 4% has monthly interest of 200. For a confirmed interest-only payment from a same-currency deposit, both `amount` and `interest` are 200. The debt stays at 60,000. A forecast with `annual_principal` of 6,000 in June leaves 54,000 after the first June and reduces the next interest to 180. Recording the forecast alone never changes the ledger.
