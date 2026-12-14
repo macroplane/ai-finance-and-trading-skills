@@ -28,7 +28,7 @@ For live analysis, use authenticated Macroplane MCP at `https://macroplane.com/m
 
 **How likely under a model?** Use `run_portfolio_simulation`. State horizon, paths, historical window, method, block length, seed, drift and loss threshold. Default zero drift is an assumption. Try alternate drift and sampling assumptions. Use `compare: true` for paired rebalancing paths with costs. Label probabilities as conditional on the simulation. Report the spread and downside alongside any median.
 
-**What return should I plan for?** Compare `get_portfolio_expected_returns` with `method` set to `capm` and `black_litterman` on the same inputs. Inspect risk-free rate, equity premium, consensus confidence, overrides, clipped targets and `get_portfolio_forecasts` coverage. Investigate disagreement before relying on either estimate. A large target gap after a fall may reflect stale estimates.
+**What return should I plan for?** Compare `get_portfolio_expected_returns` with `method` set to `capm` and `black_litterman` on the same inputs. Use row `price_base` and `price_date` for the last completed close in portfolio currency. Missing fields mean that close cannot be used for share sizing. Inspect risk-free rate, equity premium, consensus confidence, overrides, clipped targets and `get_portfolio_forecasts` coverage. Investigate disagreement before relying on either estimate. A large target gap after a fall may reflect stale estimates.
 
 End with the strongest supported conclusion, its main limitation and a test that could reverse it. Verify that no volatility, bias, scenario or historical return has been presented as an unconditional forecast.
 
