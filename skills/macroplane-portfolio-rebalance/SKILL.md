@@ -13,7 +13,11 @@ Use authenticated Macroplane MCP at `https://macroplane.com/mcp`. Discover tool 
 
 Confirm ambiguous amounts, including thousands versus units. Identify outside balances already counted, any earmarked reserves, liabilities, horizon and tolerable loss. Convert balances on a common FX date before combining them. When a new fact changes the decision, rebuild the baseline before revising a recommendation.
 
+Use `list_financial_accounts` with `currency` set to the portfolio base for a current funding check. Match `portfolio_ids` and cash `financial_id` before adding outside savings. Skip duplicate exclusions in consolidated totals and investigate warnings. `available_base` is account-specific. Respect `access`, `reserve`, `locked_until`, `retirement` and tax treatment. A linked savings balance affects allocation but cannot settle a brokerage purchase. Keep mortgage obligations and card payments in the liquidity budget. Use one trading account per optimization. Balance-only investment values in `totals.reported_base` are unclassified and can block full risk analysis. Do not call `change_financial_account` to fund a simulation.
+
 ## Outside cash and contributions
+
+Only use the offline helper for a broker plus genuinely outside cash in one currency. Exclude restricted retirement balances and account for obligations in the reserve. The helper does not model personal debt or compute net worth.
 
 Keep the initial combined total fixed for transfers between accounts. Count brokerage cash once. For a purchase from outside cash, broker NAV increases by the transfer while outside cash falls by the same amount. Untouched stock weights fall inside the broker account and stay unchanged across combined assets. An equity fund can diversify the invested holdings while increasing the investor's exposure to a broad selloff.
 

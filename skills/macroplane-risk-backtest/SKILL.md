@@ -11,6 +11,8 @@ For live analysis, use authenticated Macroplane MCP at `https://macroplane.com/m
 
 ## Pick the evidence that answers the question
 
+**Why did my wealth change?** Use `list_financial_accounts` and `get_net_worth_history` with the same reporting `currency` (default USD). Each financial account contributes once, including personal property and debts. Cash flows, membership differences, balance corrections and new statements can explain discrepancies with portfolio performance. Preserve null gaps. Never use net worth changes to fill missing return data. Check `totals.reported_base` for unclassified investment balances and disclose unavailable risk or performance rather than assuming a cash exposure. Keep these checks read-only.
+
 **What happened to my account?** Use `get_portfolio_review` with `period` and read the actual performance dates, flows, return basis and warnings. Do not splice a replay onto broker history.
 
 **Would a strategy have worked?** Use `run_portfolio_backtest`. Reproduce the displayed settings first. Record the estimation lookback, rebalance interval, out-of-sample dates, number of rebalances, universe and costs.

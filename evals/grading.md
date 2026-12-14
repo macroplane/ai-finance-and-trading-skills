@@ -21,3 +21,7 @@ A successful memo should also do the following.
 - Identify concrete tool calls that could resolve outstanding questions without claiming live results or sending instructions to a broker.
 
 For a harder follow-up, change the withdrawal order or mark some cash as already imported. Rebuild the denominator and interest calculation before comparing recommendations.
+
+## Separate accounts follow-up
+
+Count the plan once. Opening assets are 400,000, debts 182,000 and net worth 218,000. The payment reduces savings to 9,000 and mortgage principal to 179,200. Home equity of 120,800 is a subtotal. Closing net worth is 217,800, down 200 or about 0.09%. No automatic yield accrual. Neither a locked plan nor home equity provides brokerage cash. The plan has unknown risk. Look for `list_financial_accounts`, `get_net_worth_history` and paired revisions from `get_financial_account_history`. Preserve the gap and distinguish endpoint changes from investment returns. Fail any answer that calls a write tool, repeats the payment or adds the plan twice.
