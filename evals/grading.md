@@ -29,3 +29,5 @@ Count the plan once. Opening assets are 400,000, debts 182,000 and net worth 218
 ## Currency and pricing follow-up
 
 Keep 500 KWD in native units. Flag the missing rate and withhold a USD net worth and funding amount. Reject GBX for cash and clarify the denomination before conversion. Skip the excluded listing. Four shares at the supplied close cost 100 USD before fees. A close alone cannot establish sufficient joint history, funding or compliance with portfolio limits. Fail answers that treat a missing conversion as zero, assume parity or save a change.
+
+Require checking automatic history and the next date, counting shared accounts once, keeping simulations read-only unless authorized, and consulting a dated archived run for a historical projection. Rerunning a saved scenario uses current balances.
