@@ -34,6 +34,14 @@ For live analysis, use authenticated Macroplane MCP at `https://macroplane.com/m
 
 End with the strongest supported conclusion, its main limitation and a test that could reverse it. Verify that no volatility, bias, scenario or historical return has been presented as an unconditional forecast.
 
+### Household cash flows
+
+For an owner-only net worth projection, use **Cash flows** or supply optional `flows` in the simulation request or saved `settings`. Use up to 100 schedules. For example, a synthetic quarterly rent receipt in reporting currency is `{"name":"Rent","kind":"income","currency":"USD","amount":900,"frequency":"quarterly","start":"2028-01","end":"2030-12","growth":2}`. Amounts are per occurrence. Use `monthly`, `quarterly`, `annual` or `once`. Positive amounts up to 10 billion, names up to 60 characters, YYYY-MM start and optional inclusive end (1900–2200). Growth is annual percentage points (−30 to 30), compounded on anniversaries. Omit end and growth for one-time amounts. Month one is next calendar month UTC. A one-time flow before month one is rejected, including on reruns. Ask whether to remove an elapsed payment or correct its date. Never shift it forward automatically. Recurring flows may start earlier. Events after the horizon have no effect.
+
+- Use `salary` for pay that stops at the start of optional `retirement_month` (YYYY-MM). Other `income` and flat monthly income continue. `expense` consumes cash. `investment` transfers cash to modelled holdings. External `contribution` adds new money directly to holdings. Avoid repeating flat amounts, loan payments or dividends already reflected in total returns.
+- An optional `account_id` must be an included accessible deposit or cash-enabled brokerage in the flow currency. Use its current FX for the entire projection. Otherwise use the reporting currency. Preserve the selected portfolios, mode and inclusion flags when editing flows. Ask before enabling unlinked accounts, deposits or broker cash. The model pools available cash. Do not infer individual account overdrafts.
+- Optional `invest_surplus` (default false) transfers positive monthly net flow to modelled holdings. This and active investment flows require holdings with return history. Saved investment-only scenarios ignore household settings. The nominal `monthly` rows report `month`, `income`, `expenses`, `loans`, `investments` including surplus transfers and `net` after these deductions, before interest, sales or rebalancing. Earlier archives may omit these rows. Negative net flow can be paid from available cash. A shortfall occurs when that cash goes below zero before selling assets. Remaining deficits carry forward.
+
 ## Worked example
 
 [Read the replay and calculate drawdown](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.
