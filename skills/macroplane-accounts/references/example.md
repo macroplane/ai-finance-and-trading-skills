@@ -37,3 +37,13 @@ Only after an explicit request and checking that the payment is absent, the synt
 ```json
 {"operation":"payment","confirm":true,"key":"synthetic-payment-001","date":"2026-06-02","account_id":"fac_savings","version":"fav_savings","target_id":"fac_mortgage","target_version":"fav_mortgage","amount":1000,"interest":200}
 ```
+
+## Optional recurring record
+
+For a synthetic owner who explicitly authorized monthly tracking on June 2, 2026 and whose loan terms have already been verified, first reread both balances. Use the latest loan version and the available same-currency paying account.
+
+```json
+{"operation":"schedule","confirm":true,"key":"synthetic-schedule-001","account_id":"fac_mortgage","version":"fav_after_payment","frequency":"monthly","first_due":"2026-07-02","funding_id":"fac_savings"}
+```
+
+Check the next date and both posted legs before considering a manual entry.
