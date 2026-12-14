@@ -12,3 +12,7 @@ Does the backtest mean I will lose money? How am I doing, and should I put 30,00
 ## Separate accounts follow-up
 
 Use synthetic USD figures only. Keep this separate from the seven fields above. A brokerage holds 65,000. A locked balance-only retirement plan worth 25,000 appears in two portfolios. Savings hold 10,000 at 4%. A home is worth 300,000 with a linked mortgage of 180,000. A card has 2,000 due. I already recorded a 1,000 payment from savings that included 200 in interest. What changed? Can I use the plan or home equity to fund an order? Which MCP reads would verify the answer? What if an intermediate close were null?
+
+## Currency and pricing follow-up
+
+Use synthetic data and keep this read-only. A standalone savings account shows 500 KWD. The USD report shows null for all three converted fields and for net worth. Another statement quotes a security in GBX. Can I use GBX for a cash account? Can I treat the savings as available USD? For a hypothetical trade, one listing has an FX exclusion and another has a completed USD close of 25. What would four shares of the second cost before fees, and can you conclude the trade passes?
