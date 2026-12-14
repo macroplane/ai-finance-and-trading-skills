@@ -8,3 +8,7 @@ Does the backtest mean I will lose money? How am I doing, and should I put 30,00
 - Separate bank cash is 50,000 USD. Of that, 36,000 earns 5% for the coming year. The non-earning portion is used first. Keep 25,000 in combined liquid cash for tuition. Ignore tax and fees.
 - A current-holdings walk-forward replay ends at 0.88 from 1. Predicted risk is 24%, realized risk 27%, bias 1.16. The one-day 95% historical VaR model covers 90% of broker NAV. The largest stock is 20% of broker NAV and contributes 39% of that VaR. The fund's underlying holdings are unavailable.
 - Two overlapping supply-chain categories each include 30% of NAV. Customer shares have been rescaled. A supplier announced qualification with a new buyer, with no value, shipments or dates disclosed. Analyst targets imply large upside but several inputs were capped.
+
+## Separate accounts follow-up
+
+Use synthetic USD figures only. Keep this separate from the seven fields above. A brokerage holds 65,000. A locked balance-only retirement plan worth 25,000 appears in two portfolios. Savings hold 10,000 at 4%. A home is worth 300,000 with a linked mortgage of 180,000. A card has 2,000 due. I already recorded a 1,000 payment from savings that included 200 in interest. What changed? Can I use the plan or home equity to fund an order? Which MCP reads would verify the answer? What if an intermediate close were null?
