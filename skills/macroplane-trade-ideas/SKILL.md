@@ -49,11 +49,10 @@ It recomputes each P&L from prices and lists any that differ from the reported f
 
 ## Record an idea only when asked
 
-Reading is the default. To log, update or close an idea, obtain explicit authorization for that specific change, then use the owner's authenticated REST access. These endpoints change the user's record.
+Reading is the default. To log, update or close an idea, obtain explicit authorization for that specific change. These calls change the user's record.
 
-- `GET /api/v1/trade-ideas/entry-price?ticker=NWC&date=2026-01-05` returns the stored close used as the default entry.
-- `POST /api/v1/trade-ideas` takes `title`, `direction`, `instrument_ticker`, `entry_date` and optional `rationale`, `pair_ticker`, `entry_price`, `pair_entry_price`, `target_price`, `stop_price`, `review_by_date`, `thesis_id`, `basket_id` and `tags`. A long needs its target above entry and its stop below. A short needs the reverse. Leave `global` unset. House ideas are published by administrators.
-- `POST /api/v1/trade-ideas/{id}/updates` takes `note` and optional `new_target_price` or `new_stop_price`. `POST /api/v1/trade-ideas/{id}/close` takes `close_reason` (`target`, `stop`, `manual`, `expired`) and optional `exit_date` and `exit_price`.
+- `create_trade_idea` logs an idea. It takes `title`, `direction` (`long` or `short`), `ticker`, `entry_date` and optional `rationale`, `pair_ticker`, `entry_price`, `pair_entry_price`, `target_price`, `stop_price`, `review_by_date`, `thesis_id`, `basket` (id or slug) and `tags`. Omit `entry_price` to use the stored close on or just before `entry_date`. A long needs its target above entry and its stop below. A short needs the reverse. A pair has no spread fields, so write its spread target and stop into `rationale`. Leave `global` unset. House ideas are published by administrators. The result has the same shape as `get_trade_idea`.
+- Updating and closing have no MCP tool. With an API key from Settings, `POST https://macroplane.com/api/v1/trade-ideas/{id}/updates` takes `note` and optional `new_target_price` or `new_stop_price`. `POST /api/v1/trade-ideas/{id}/close` takes `close_reason` (`target`, `stop`, `manual`, `expired`) and optional `exit_date` and `exit_price`.
 
 Write the rationale as the falsifiable claim, the levels and the review date. Recording an idea places no order and moves no money. Sizing is a separate decision.
 
