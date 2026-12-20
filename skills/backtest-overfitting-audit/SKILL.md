@@ -55,6 +55,13 @@ A strategy that clears PSR >= 0.95 and DSR >= 0.95 can still be completely fake.
 
 When authenticated Macroplane MCP at `https://macroplane.com/mcp` is connected, use `run_portfolio_backtest` to obtain a portfolio return series, `get_portfolio_holdings` and `get_portfolio_risk` to inspect current concentration and realized risk, `get_company_financials` to cross-check issuer filing periods against point-in-time assumptions, and `get_macro_series` to verify whether backtest gains clustered in a single interest-rate or inflation regime.
 
+## Related skills
+
+- `event-study`: use when the claimed edge is a reaction to a type of event.
+- `pair-trade-construction`: use when the strategy is a pair whose hedge ratio was fitted on the same history.
+- `macroplane-trade-ideas`: use when the record is a list of discretionary ideas, not a rule.
+- `position-sizing`: use when a surviving strategy needs a size.
+
 ## Worked example
 
 [Audit a 24-month mid-cap earnings drift backtest](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

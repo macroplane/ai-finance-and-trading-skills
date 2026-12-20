@@ -42,6 +42,12 @@ For an owner-only net worth projection, use **Cash flows** or supply optional `f
 - An optional `account_id` must be an included accessible deposit or cash-enabled brokerage in the flow currency. Use its current FX for the entire projection. Otherwise use the reporting currency. Preserve the selected portfolios, mode and inclusion flags when editing flows. Ask before enabling unlinked accounts, deposits or broker cash. The model pools available cash. Do not infer individual account overdrafts.
 - Optional `invest_surplus` (default false) transfers positive monthly net flow to modelled holdings. This and active investment flows require holdings with return history. Saved investment-only scenarios ignore household settings. The nominal `monthly` rows report `month`, `income`, `expenses`, `loans`, `investments` including surplus transfers and `net` after these deductions, before interest, sales or rebalancing. Earlier archives may omit these rows. Negative net flow can be paid from available cash. A shortfall occurs when that cash goes below zero before selling assets. Remaining deficits carry forward.
 
+## Related skills
+
+- `backtest-overfitting-audit`: use when a backtest's Sharpe ratio came from many tried variants.
+- `macroplane-portfolio-review`: use when you need the holdings and exposures behind the risk figure.
+- `options-payoff-and-greeks`: use when a hedge uses options and you need its payoff.
+
 ## Worked example
 
 [Read the replay and calculate drawdown](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

@@ -63,6 +63,13 @@ The output gives net premium (positive debit, negative credit), exact break-even
 - `get_company_news` finds scheduled earnings and dividend announcements; `get_macro_series` supplies Treasury yields for the risk-free rate.
 - Macroplane does not quote option chains, so take strikes, expiries, premiums, bid/ask and implied volatility from the broker or exchange.
 
+## Related skills
+
+- `trade-idea-construction`: use when the view needs a horizon, an invalidation level and a comparison with owning the shares.
+- `position-sizing`: use when the maximum loss has to fit a risk budget.
+- `merger-arbitrage`: use when the options hedge or express an announced deal.
+- `event-study`: use when you want the size of past moves around the same kind of event.
+
 ## Worked example
 
 [Price a call spread before trading it](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

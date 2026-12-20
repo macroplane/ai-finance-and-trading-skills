@@ -56,6 +56,13 @@ It reports the named, disclosed, estimated and unnamed shares, the largest custo
 
 Draw the chain in words: who supplies what to whom, with the fiscal period and source of each link. Give the measured exposure and label each number disclosed, estimated or assumed. Show the shock arithmetic and the assumptions behind the decremental margin. Say what the map cannot show: undisclosed customers, the buyer's side of the dependence, distributor pass-through. Name the next filing or announcement that would confirm or break the link, and cite sources with their dates.
 
+## Related skills
+
+- `sec-filing-due-diligence`: use when a disclosed customer share needs checking against the filing.
+- `macroplane-theme-to-trade`: use when shared customers decide which shortlisted names are one bet.
+- `merger-arbitrage`: use when two companies in a deal already trade with each other.
+- `due-diligence-checklist`: use when counterparty findings belong in a full diligence ledger.
+
 ## Worked example
 
 [Size the loss of a third of a customer's orders](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

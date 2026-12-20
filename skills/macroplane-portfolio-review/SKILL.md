@@ -36,6 +36,13 @@ Lead with one material finding and its evidence. Show an unchanged baseline and 
 
 Before finishing, verify dates, units, totals, coverage and the source of every number. Distinguish broker facts, model outputs and your calculations. Cite the relevant report or primary source without exposing private links to third parties.
 
+## Related skills
+
+- `macroplane-risk-backtest`: use when a value at risk, stress or simulation figure needs interpreting.
+- `macroplane-portfolio-rebalance`: use when the review leads to a funding or rebalancing choice.
+- `macroplane-trade-ideas`: use when positions came from tracked ideas and you want the record audited.
+- `position-sizing`: use when a holding is larger than the loss you accept on it.
+
 ## Worked example
 
 [Compare position sizes with risk contributions](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

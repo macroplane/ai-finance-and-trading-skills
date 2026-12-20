@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "meta": {"title": "Northwind Components: is the order book real?", "tickers": ["NWC"]},
+  "layout": {"theme": "editorial", "max_width": "standard", "show_toc": true},
+  "sections": [
+    {
+      "id": "view",
+      "kind": "prose",
+      "title": "The view",
+      "spec": {"markdown": "Orders are ahead of shipments and the gap is widening. We would add on evidence that the second customer has moved to volume.\n\nRevenue grew 18% last quarter and gross margin reached 41%."}
+    },
+    {
+      "id": "kpis",
+      "kind": "cards",
+      "title": "Estimates at a glance",
+      "data_source": {"type": "consensus", "tickers": ["NWC"], "metrics": ["forward_pe", "eps_rev_30d_pct"]}
+    },
+    {
+      "id": "peers",
+      "kind": "table",
+      "title": "Peers on the same estimates",
+      "query_recipe": "const peers = await mp.baskets.comps('synthetic-connectors');\nreturn { rows: peers.companies };"
+    },
+    {
+      "id": "kpis",
+      "kind": "chart",
+      "title": "Revenue and margin",
+      "data_source": {"type": "company_financials", "tickers": ["NWC"], "range": "10Y", "periodicity": "quarterly"}
+    },
+    {
+      "id": "book",
+      "kind": "table",
+      "title": "Our position",
+      "data_source": {"type": "portfolio_holdings", "portfolio_param": "portfolio"}
+    },
+    {
+      "id": "risks",
+      "kind": "prose",
+      "title": "Risks",
+      "spec": {"markdown": "The largest customer is 35% of revenue in the latest annual filing ([10-K](https://example.com/nwc-10k)). A cut of a third would remove about 12% of sales."}
+    }
+  ]
+}

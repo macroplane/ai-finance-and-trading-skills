@@ -52,6 +52,13 @@ A basket states a theme. A trade idea states an instrument, a direction, an entr
 
 State the basket, its weighting rule, inception date, days live and the window. Give the absolute return, then the benchmark and the excess. Say how many positions drove the result and name them. Report the factor that explains most of the variance and the scenario that hurts most. List data gaps: excluded positions, unclassified weight, backfilled history, suspect benchmark prices. End with the evidence that would show the theme, as opposed to the market, is paying.
 
+## Related skills
+
+- `macroplane-theme-to-trade`: use when you want to rank the companies inside baskets and shortlist ideas.
+- `macroplane-supply-chain`: use when you need to know which basket members share customers or suppliers.
+- `comparable-company-analysis`: use when you want to value basket members against each other.
+- `macroplane-risk-backtest`: use when you need a basket's factor exposure, scenario loss or backtest read correctly.
+
 ## Worked example
 
 [Attribute a long-short basket](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

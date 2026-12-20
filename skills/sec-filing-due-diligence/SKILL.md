@@ -42,6 +42,14 @@ The script classifies every fact strictly by inclusive day count (`(end - start)
 
 When connected to Macroplane MCP at `https://macroplane.com/mcp`, use `get_company` to confirm issuer metadata, `get_company_financials` and `get_company_ratios` to cross-check normalized multi-period fundamentals against raw EDGAR XBRL, `get_company_news` to surface recent material events to verify in 8-Ks, and `get_supply_chain` plus `get_relationship_detail` to cross-check customer/supplier relationships against 10-K concentration footnotes. Always reconcile disputed figures back to the primary SEC filing.
 
+## Related skills
+
+- `earnings-quality-forensics`: use when aligned statements should be screened for manipulation, distress or accruals.
+- `capital-structure-and-dilution`: use when the debt and equity footnotes need turning into maturities, runway and diluted shares.
+- `insider-and-institutional-ownership`: use when Form 4, Schedule 13D or 13G, or Form 13F filings need interpreting.
+- `earnings-review`: use when the filing is a quarterly release to score against consensus.
+- `due-diligence-checklist`: use when filing findings belong in a full diligence ledger.
+
 ## Worked example
 
 [Align SEC EDGAR XBRL periods and TTM revenue](references/example.md). Use the example for the method only. Replace every figure with evidence from the current case.

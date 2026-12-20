@@ -40,6 +40,11 @@ Trace unusual movements with `get_financial_account_history` and `account_id`. U
 - Only on explicit recurring authorization, use `operation: schedule` on an existing deposit or loan with today's date, current version and a fresh key. Avoid the reserved `auto:` prefix. Supply a future UTC `first_due` within one year and `frequency` of monthly or quarterly for deposits with positive APY. Loans require monthly, valid terms below and `funding_id` for an available same-currency deposit. To cancel, choose off and explain that uncredited accrual is discarded. The scheduler never accesses a bank. Identify posted entries by `automatic`. Do not double-record them.
 - Check the returned array of saved revisions and reread totals. Report the change, currency and affected portfolios without exposing internal IDs.
 
+## Related skills
+
+- `macroplane-portfolio-rebalance`: use when a balance is to be moved into investments.
+- `macroplane-portfolio-review`: use when an investment account needs its performance explained.
+
 ## Worked example
 
 [Reconcile two portfolios, a mortgage payment and a locked plan](references/example.md) using synthetic amounts.

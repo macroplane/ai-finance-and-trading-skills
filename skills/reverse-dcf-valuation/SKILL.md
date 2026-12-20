@@ -46,6 +46,13 @@ The script solves by bisection for the constant explicit revenue CAGR that equat
 
 When connected to `https://macroplane.com/mcp`, use `get_company` to verify listing currency, exchange, and share class, `get_company_financials` and `get_company_ratios` to retrieve revenue, debt, cash, diluted shares, cash flow, and SBC inputs, `get_consensus_history` to compare implied growth with Street revisions, `get_macro_series` for risk-free yield benchmarks, and `get_company_news` to locate primary filing or guidance updates. Reconcile any disputed or missing line items against primary filings before running the script.
 
+## Related skills
+
+- `comparable-company-analysis`: use when you want the price set against peers as well as against its own cash flows.
+- `capital-structure-and-dilution`: use when the share count or net debt in the bridge is uncertain.
+- `earnings-review`: use when new guidance changes the growth or margin path.
+- `trade-idea-construction`: use when the gap between implied and plausible growth becomes a trade.
+
 ## Worked example
 
 [Solve implied revenue growth for Alderbrook Instruments](references/example.md). Use the example for the method only. Replace every figure with evidence from the current case.

@@ -61,6 +61,14 @@ Write the rationale as the falsifiable claim, the levels and the review date. Re
 
 State the question answered, the ideas included and excluded, and the dates of the closes used. Give the closed record with its sample size and interval before any open mark. Label reported figures, recomputed figures and your own assumptions. Name the cost the price-return convention leaves out that matters most for these ideas. End with the observation that would change the conclusion.
 
+## Related skills
+
+- `macroplane-theme-to-trade`: use when you need candidates for a new idea from a theme or basket.
+- `trade-idea-construction`: use when an idea needs entry, target, stop and review date, or you want the odds its levels imply.
+- `pair-trade-construction`: use when an idea is a pair and you need to size the legs or test the spread.
+- `position-sizing`: use when an idea needs a share count from a loss budget.
+- `backtest-overfitting-audit`: use when a record comes from a rule that was tuned on history.
+
 ## Worked example
 
 [Audit a six-idea record](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

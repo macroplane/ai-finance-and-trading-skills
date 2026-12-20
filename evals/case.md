@@ -38,3 +38,19 @@ A synthetic basket holds four longs at 30%, 25%, 20% and 15% and one short at 10
 ## Filing and valuation follow-up
 
 A synthetic company reports revenue of 100 for the first nine months and 140 for the full year, with no standalone fourth quarter. The first three quarters were 30, 33 and 37. A later filing changed the first quarter to 31 without changing the nine-month total. What is fourth-quarter revenue and what should you flag? Separately, a screen returns a Beneish M-score of −1.03 for an industrial company. What may you conclude?
+
+## Trade idea follow-up
+
+Use synthetic figures and record nothing. I want to buy a stock at 50 with a target of 65 and a stop at 45, and review it in three months (91 calendar days). Its annualised volatility is 40%. Ignore costs. What is the reward to risk, how often must I be right to break even, and what should I check about the stop before accepting these levels?
+
+## Earnings follow-up
+
+A synthetic company reported adjusted earnings per share of 1.10 against an adjusted consensus of 1.00. GAAP earnings per share were 0.80. It raised full-year adjusted guidance from 3.95–4.05 to 4.00–4.10. First-half adjusted earnings per share total 2.10. The release calls it a beat and raise. Is it?
+
+## Takeover follow-up
+
+A synthetic target trades at 95 after a cash offer of 100. It traded at 70 before the announcement and its peers have risen since, so you estimate 75 if the deal breaks. The companies expect to close in half a year. What does the price imply, what do I lose if the deal breaks, and what happens to the return if closing takes a year?
+
+## Pair and diligence follow-up
+
+A regression of one stock's log price on another's returns a hedge ratio of −1.4, and a cointegration test on the residual rejects a unit root. Is this a mean-reverting pair? Separately, I have checked revenue growth, margins and valuation for a company, all from one broker note, and found nothing wrong. Summarise where my due diligence stands.

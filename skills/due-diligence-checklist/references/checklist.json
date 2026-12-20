@@ -1,0 +1,516 @@
+{
+  "version": "1.0",
+  "criticality_order": ["critical", "high", "standard"],
+  "areas": [
+    {
+      "id": "business_and_unit_economics",
+      "label": "Business and unit economics"
+    },
+    {
+      "id": "financial_statements_and_period_integrity",
+      "label": "Financial statements and period integrity"
+    },
+    {
+      "id": "accounting_quality",
+      "label": "Accounting quality"
+    },
+    {
+      "id": "capital_structure_liquidity_and_dilution",
+      "label": "Capital structure, liquidity and dilution"
+    },
+    {
+      "id": "governance_auditor_and_controls",
+      "label": "Governance, auditor and controls"
+    },
+    {
+      "id": "ownership_and_insider_activity",
+      "label": "Ownership and insider activity"
+    },
+    {
+      "id": "legal_regulatory_and_contingent_liabilities",
+      "label": "Legal, regulatory and contingent liabilities"
+    },
+    {
+      "id": "customers_suppliers_and_concentration",
+      "label": "Customers, suppliers and concentration"
+    },
+    {
+      "id": "valuation_and_expectations",
+      "label": "Valuation and expectations"
+    },
+    {
+      "id": "market_structure",
+      "label": "Market structure (liquidity, short interest, borrow)"
+    }
+  ],
+  "items": [
+    {
+      "id": "bue_revenue_model",
+      "area": "business_and_unit_economics",
+      "criticality": "high",
+      "question": "How does the company generate revenue across products and segments (pricing, contract length, recurring vs transactional), and do disclosed operating KPIs reconcile to GAAP revenue?",
+      "where_to_find": "Form 10-K Item 1 (Business), Item 7 (MD&A key metrics), and Item 8 Revenue Disaggregation footnote (ASC 606 / IFRS 15)",
+      "red_flag": "Operating KPI definitions (ARR, bookings, active users) change without restating prior periods, diverge persistently from GAAP revenue, or omit price vs volume splits when growth slows.",
+      "sibling_skill": null
+    },
+    {
+      "id": "bue_unit_economics_margins",
+      "area": "business_and_unit_economics",
+      "criticality": "high",
+      "question": "What are gross margin, segment operating margin, customer acquisition payback, and incremental return on invested capital trends over the past 3-5 years?",
+      "where_to_find": "Form 10-K Item 7 (MD&A margin bridge) and Item 8 Segment footnote (ASC 280 / IFRS 8); investor presentations reconciled to GAAP",
+      "red_flag": "Declining gross or incremental margins despite scale claims, rising sales-and-marketing spend per dollar of net new revenue, or structurally negative unit contribution.",
+      "sibling_skill": null
+    },
+    {
+      "id": "bue_reinvestment_capex",
+      "area": "business_and_unit_economics",
+      "criticality": "standard",
+      "question": "How capital-intensive is growth across maintenance CapEx, growth CapEx, capitalized software, and working capital, and does free cash flow scale with earnings?",
+      "where_to_find": "Form 10-K Item 7 (Liquidity and Capital Resources) and Item 8 Statement of Cash Flows, PP&E, and Software/Intangibles footnotes",
+      "red_flag": "CapEx plus capitalized software rising faster than revenue without margin expansion, or free cash flow chronically lagging net income because maintenance capital is understated.",
+      "sibling_skill": null
+    },
+    {
+      "id": "bue_competitive_position",
+      "area": "business_and_unit_economics",
+      "criticality": "standard",
+      "question": "What verifiable switching cost, scale, network, or IP advantage protects pricing power and share, and what recent evidence shows it strengthening or eroding?",
+      "where_to_find": "Form 10-K Item 1 (Competition), Item 1A (Risk Factors YoY comparison), Item 7 (price/volume/mix commentary), and peer filings",
+      "red_flag": "Heavier discounting, lengthening sales cycles, rising customer churn, or new Risk Factors admitting commoditization or lost competitive bids.",
+      "sibling_skill": null
+    },
+    {
+      "id": "bue_guidance_track_record",
+      "area": "business_and_unit_economics",
+      "criticality": "standard",
+      "question": "Has management met or beaten its own revenue, margin, and cash-flow guidance over the past 4-8 quarters without moving goalposts?",
+      "where_to_find": "Form 8-K Item 2.02 (quarterly earnings releases across 4-8 quarters) and Form 10-K/10-Q Item 7 MD&A actuals",
+      "red_flag": "Repeated full-year guidance cuts, abandoning prior KPIs or switching to softer adjusted targets after misses, or chronic gaps between outlook and GAAP delivery.",
+      "sibling_skill": "earnings-review"
+    },
+    {
+      "id": "fin_filing_timeliness",
+      "area": "financial_statements_and_period_integrity",
+      "criticality": "critical",
+      "question": "Are all periodic filings (10-K/20-F and 10-Q) current and filed on time with no Form 12b-25 late-filing notices or exchange deficiency warnings?",
+      "where_to_find": "SEC EDGAR submissions index (data.sec.gov/submissions), Form 12b-25 (NT 10-K / NT 10-Q), and Form 8-K Item 3.01 (delisting or continued-listing notices)",
+      "red_flag": "Any Form 12b-25 citing accounting, valuation, or audit-completion issues, failure to file within the Rule 12b-25 extension window, or an Item 3.01 exchange deficiency notice.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "fin_restatements_non_reliance",
+      "area": "financial_statements_and_period_integrity",
+      "criticality": "critical",
+      "question": "Have previously issued financial statements been restated, revised, or declared unreliable in the past three years, or triggered a compensation clawback?",
+      "where_to_find": "Form 8-K Item 4.02 (Non-Reliance on Previously Issued Financial Statements), Form 10-K/A and 10-Q/A amendments, Form 10-K cover-page restatement checkboxes, and Item 8 Restatement footnotes",
+      "red_flag": "Any Form 8-K Item 4.02 ('Big R' restatement), repeated 'little r' error revisions affecting revenue, margins, or cash flow, or an error-recovery clawback triggered on the 10-K cover page.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "fin_period_alignment_calendar",
+      "area": "financial_statements_and_period_integrity",
+      "criticality": "critical",
+      "question": "Are fiscal year-end, 52/53-week calendar shifts, stub periods, reporting currency, unit scale, and standalone Q4 / TTM totals verified directly from primary statements?",
+      "where_to_find": "Form 10-K cover page, Item 8 face financial statements, and SEC EDGAR XBRL companyfacts (start/end dates and units)",
+      "red_flag": "Fiscal year-end change creating unadjusted stub periods, mixing 6M/9M YTD figures with standalone quarters, XBRL tag switches mid-history, or mixing restated and as-reported columns.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "fin_nongaap_reconciliation",
+      "area": "financial_statements_and_period_integrity",
+      "criticality": "high",
+      "question": "How large and recurring is the gap between GAAP net income/cash flow and management's non-GAAP metrics (Adjusted EBITDA, Adjusted EPS, Adjusted FCF)?",
+      "where_to_find": "Form 8-K Item 2.02 (earnings release non-GAAP reconciliations under Regulation G and Regulation S-K Item 10(e)) and Form 10-K/10-Q Item 7 MD&A",
+      "red_flag": "'One-time' restructuring, integration, or legal charges recurring every year, excluding normal cash operating expenses or SBC without showing dilution, or persistent GAAP losses framed as Adjusted profits.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "fin_sec_comment_letters",
+      "area": "financial_statements_and_period_integrity",
+      "criticality": "high",
+      "question": "Are there unresolved SEC staff comments or recent SEC comment-letter exchanges questioning revenue recognition, segments, controls, or non-GAAP disclosures?",
+      "where_to_find": "Form 10-K Item 1B (Unresolved Staff Comments) and SEC EDGAR UPLOAD / CORRESP correspondence filings",
+      "red_flag": "Unresolved Item 1B staff comments, multi-round SEC letters challenging accounting treatment or segment aggregation, or forced restatement or prospective withdrawal of a key non-GAAP metric.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "fin_ma_discontinued_ops",
+      "area": "financial_statements_and_period_integrity",
+      "criticality": "standard",
+      "question": "Do acquisitions, divestitures, or discontinued operations obscure organic revenue growth, underlying margins, or cash-flow comparability?",
+      "where_to_find": "Form 10-K Item 8 Business Combinations and Discontinued Operations footnotes, Item 7 organic-growth disclosures, and Form 8-K Item 2.01 pro forma financials",
+      "red_flag": "Roll-up acquisition revenue masking negative organic growth, opaque purchase-accounting fair-value write-downs that boost post-close margins, or repeated carve-outs to discontinued operations.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "acc_cash_conversion_accruals",
+      "area": "accounting_quality",
+      "criticality": "critical",
+      "question": "Does operating cash flow consistently convert GAAP net income (Sloan accruals ratio and Beneish TATA), and what working-capital or non-cash items explain any divergence?",
+      "where_to_find": "Form 10-K/10-Q Item 8 Statement of Cash Flows and Balance Sheet working-capital schedules",
+      "red_flag": "Multi-year Sloan accruals ratio above +10%, Beneish M-score above -1.78, or positive net income paired with negative or deteriorating operating cash flow without a verified working-capital build.",
+      "sibling_skill": "earnings-quality-forensics"
+    },
+    {
+      "id": "acc_revenue_recognition_receivables",
+      "area": "accounting_quality",
+      "criticality": "critical",
+      "question": "Are revenue recognition policies conservative (timing, bill-and-hold, percentage-of-completion, variable consideration), and do receivables, unbilled contract assets, and deferred revenue track sales?",
+      "where_to_find": "Form 10-K Item 8 Revenue Recognition footnote (ASC 606 / IFRS 15), Accounts Receivable and Credit-Loss Allowance footnote (ASC 326), and Item 7 Critical Accounting Estimates",
+      "red_flag": "DSO or unbilled contract assets climbing sharply faster than revenue (DSRI > 1.2), falling credit-loss allowance as a share of aged receivables, or quarter-end payment-term extensions.",
+      "sibling_skill": "earnings-quality-forensics"
+    },
+    {
+      "id": "acc_inventory_cost_capitalization",
+      "area": "accounting_quality",
+      "criticality": "high",
+      "question": "Are inventory obsolescence reserves, PP&E depreciation lives, and capitalized costs (software, R&D, deferred commissions) consistent with prior periods and peers?",
+      "where_to_find": "Form 10-K Item 8 Inventory, PP&E (useful lives), Intangibles, and Deferred Contract Costs footnotes, plus Item 7 Critical Accounting Estimates",
+      "red_flag": "Days inventory outstanding spiking without write-downs, extended PP&E useful lives lifting EBIT (DEPI > 1), or accelerating capitalization of software/commissions (AQI > 1).",
+      "sibling_skill": "earnings-quality-forensics"
+    },
+    {
+      "id": "acc_supplier_finance_factoring",
+      "area": "accounting_quality",
+      "criticality": "high",
+      "question": "Does the company rely on supplier finance programs (reverse factoring) or receivables factoring/securitization that boost operating cash flow or disguise short-term debt?",
+      "where_to_find": "Form 10-K Item 8 Supplier Finance Programs footnote (ASC 405-50), Transfers of Financial Assets / Factoring footnote, and Cash Flow Statement supplemental disclosures",
+      "red_flag": "Large or expanding confirmed obligations under supplier finance programs, period-end off-balance-sheet receivables sales inflating CFO, or unexplained surges in payable days.",
+      "sibling_skill": "earnings-quality-forensics"
+    },
+    {
+      "id": "acc_goodwill_intangibles_impairment",
+      "area": "accounting_quality",
+      "criticality": "standard",
+      "question": "How large are goodwill and acquired intangibles relative to book equity and total assets, and is impairment headroom comfortable?",
+      "where_to_find": "Form 10-K Item 8 Goodwill and Intangible Assets footnote (ASC 350) and Item 7 Critical Accounting Estimates",
+      "red_flag": "Goodwill exceeding book equity with narrow reporting-unit headroom (<10%), market cap below book value without impairment charges, or re-grouping reporting units to avoid write-downs.",
+      "sibling_skill": "earnings-quality-forensics"
+    },
+    {
+      "id": "acc_tax_rate_deferred_taxes",
+      "area": "accounting_quality",
+      "criticality": "standard",
+      "question": "What drives differences between effective and statutory tax rates, and are deferred tax assets, valuation allowances, or uncertain tax positions material?",
+      "where_to_find": "Form 10-K Item 8 Income Taxes footnote (ASC 740) — rate reconciliation, DTA valuation allowance, and unrecognized tax benefits rollforward",
+      "red_flag": "EPS beats driven by non-recurring valuation-allowance releases or unsustainable tax credits, cash taxes persistently exceeding GAAP tax provision, or rising disputed tax reserves.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "cap_going_concern_runway",
+      "area": "capital_structure_liquidity_and_dilution",
+      "criticality": "critical",
+      "question": "Is there any going-concern doubt, and how many months of liquidity runway exist from unrestricted cash and available credit capacity against cash burn and near-term obligations?",
+      "where_to_find": "Form 10-K Item 8 Auditor's Report (going-concern explanatory paragraph), Note 1 / Going Concern footnote (ASC 205-40), and Form 10-K/10-Q Item 7 Liquidity and Capital Resources",
+      "red_flag": "Going-concern explanatory paragraph in the auditor's report, management disclosure of 'substantial doubt', unrestricted cash covering under 12 months of burn plus maturities, or counting restricted/trapped cash as available liquidity.",
+      "sibling_skill": "capital-structure-and-dilution"
+    },
+    {
+      "id": "cap_debt_maturity_covenants",
+      "area": "capital_structure_liquidity_and_dilution",
+      "criticality": "critical",
+      "question": "What is the full debt maturity ladder, fixed vs floating rate mix, security/subordination stack, and financial covenant headroom across all facilities and notes?",
+      "where_to_find": "Form 10-K/10-Q Item 8 Debt footnote, Item 7 Liquidity and Contractual Obligations, Item 7A Market Risk, and Form 8-K Item 1.01/2.04 (credit amendments, waivers, acceleration events)",
+      "red_flag": "Near-term maturity wall (next 12-24 months) exceeding liquidity, narrow leverage or interest-coverage covenant cushion, recent covenant waivers or springing maturities, or unhedged floating-rate exposure.",
+      "sibling_skill": "capital-structure-and-dilution"
+    },
+    {
+      "id": "cap_leases_off_balance_claims",
+      "area": "capital_structure_liquidity_and_dilution",
+      "criticality": "high",
+      "question": "What debt-like claims sit outside headline debt (operating/finance leases, preferred stock, non-controlling interest, underfunded pensions, purchase commitments, earnouts)?",
+      "where_to_find": "Form 10-K Item 8 Leases (ASC 842 / IFRS 16), Preferred/Mezzanine Equity, Pensions, and Commitments and Contingencies footnotes",
+      "red_flag": "Senior preferred liquidation preferences or PIK preferreds with reset terms, material underfunded pension liabilities, or large non-cancellable take-or-pay obligations omitted from enterprise value.",
+      "sibling_skill": "capital-structure-and-dilution"
+    },
+    {
+      "id": "cap_diluted_share_count_overhang",
+      "area": "capital_structure_liquidity_and_dilution",
+      "criticality": "critical",
+      "question": "What is the true fully diluted share count across all share classes, RSUs, options, warrants, and convertibles (including anti-dilutive securities excluded from GAAP diluted EPS)?",
+      "where_to_find": "Form 10-K/10-Q cover page, Item 8 EPS footnote (ASC 260-10-45), Stock-Based Compensation footnote (ASC 718), and Convertible Debt/Warrant footnotes",
+      "red_flag": "Secondary share classes omitted from market cap, large anti-dilutive option/warrant/convertible overhang excluded from loss-making GAAP diluted shares, or annual net share dilution above 3-5% from SBC.",
+      "sibling_skill": "capital-structure-and-dilution"
+    },
+    {
+      "id": "cap_equity_issuance_shelf_atm",
+      "area": "capital_structure_liquidity_and_dilution",
+      "criticality": "high",
+      "question": "Are active shelf registrations, ATM equity programs, equity lines of credit, or variable-rate convertibles in place that can rapidly dilute common holders?",
+      "where_to_find": "SEC EDGAR Form S-3 (shelf registrations), Form 424B5 (ATM/offering prospectus supplements), Form 8-K Item 3.02 (unregistered equity sales), and Subsequent Events footnote",
+      "red_flag": "Active ATM or equity line tapped into share-price weakness, floorless/reset convertible notes, or recurring dilutive equity raises financing operating losses rather than high-return investment.",
+      "sibling_skill": "capital-structure-and-dilution"
+    },
+    {
+      "id": "cap_capital_allocation_payouts",
+      "area": "capital_structure_liquidity_and_dilution",
+      "criticality": "standard",
+      "question": "Are dividends and share repurchases funded by free cash flow after SBC, or debt-funded while diluted share count fails to decline?",
+      "where_to_find": "Form 10-K Item 5 (Issuer Purchases of Equity Securities), Form 10-Q Part II Item 2, and Item 8 Cash Flow and Stockholders' Equity statements",
+      "red_flag": "Borrowing to fund dividends or buybacks beyond free cash flow, repurchases that merely offset executive SBC grants at peak valuations, or an uncovered dividend payout ratio.",
+      "sibling_skill": "capital-structure-and-dilution"
+    },
+    {
+      "id": "gov_auditor_change_cams",
+      "area": "governance_auditor_and_controls",
+      "criticality": "critical",
+      "question": "Has the company changed auditors, disclosed disagreements or reportable events, received high-risk Critical Audit Matters (CAMs), or paid unusually high non-audit fees?",
+      "where_to_find": "Form 8-K Item 4.01 (Changes in Registrant's Certifying Accountant), Form 10-K Item 8 Auditor's Report (CAMs), Item 9 (Disagreements), and Item 14 / DEF 14A (Principal Accountant Fees)",
+      "red_flag": "Auditor resignation or mid-year dismissal (Item 4.01), disclosed disagreements or reportable events, step-down to an under-resourced or PCAOB-sanctioned auditor, or recurring CAMs over judgmental revenue/valuation accounts.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "gov_internal_controls_icfr",
+      "area": "governance_auditor_and_controls",
+      "criticality": "critical",
+      "question": "Are disclosure controls and internal control over financial reporting (ICFR) effective, or are material weaknesses present or persistently unremediated?",
+      "where_to_find": "Form 10-K Item 9A (Controls and Procedures, including auditor ICFR attestation where applicable) and Form 10-Q Part I Item 4",
+      "red_flag": "Any unremediated material weakness in ICFR (especially entity-level, revenue cutoff, or IT general controls), an adverse auditor ICFR opinion, or remediation dates repeatedly slipped.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "gov_related_party_transactions",
+      "area": "governance_auditor_and_controls",
+      "criticality": "critical",
+      "question": "Are there material transactions, leases, loans, revenue contracts, or shared services with executives, directors, founders, or controlling shareholders?",
+      "where_to_find": "DEF 14A Proxy Statement (Related-Party Transactions under Regulation S-K Item 404), Form 10-K Item 13, and Item 8 Related Party footnote (ASC 850)",
+      "red_flag": "Material revenue or key supply agreements with insider-owned entities, non-arm's-length leases or management fees, loans/guarantees to insiders, or opaque joint ventures with controlling holders.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "gov_executive_turnover",
+      "area": "governance_auditor_and_controls",
+      "criticality": "high",
+      "question": "Have the CEO, CFO, Chief Accounting Officer, General Counsel, or Audit Committee chair departed abruptly or rotated frequently over the past 24 months?",
+      "where_to_find": "Form 8-K Item 5.02 (Departure or Appointment of Directors or Certain Officers) and DEF 14A executive/director biographies",
+      "red_flag": "Sudden CFO, Chief Accounting Officer, or Audit Committee chair exit—especially with immediate effective date, terse wording, or alongside a Form 12b-25 or internal review.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "gov_compensation_alignment",
+      "area": "governance_auditor_and_controls",
+      "criticality": "high",
+      "question": "Are executive bonuses and equity awards aligned with per-share value creation (ROIC, FCF/share, TSR), or tied to easily adjusted revenue/EBITDA targets?",
+      "where_to_find": "DEF 14A Compensation Discussion and Analysis (CD&A), Summary Compensation Table, Pay Versus Performance table, and Form 8-K Item 5.07 (Say-on-Pay results)",
+      "red_flag": "Large payouts on adjusted metrics during negative TSR or GAAP losses, repriced options, discretionary retention awards after missed targets, or Say-on-Pay support below 70%.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "gov_voting_control_board",
+      "area": "governance_auditor_and_controls",
+      "criticality": "standard",
+      "question": "Do multi-class voting shares, a controlling shareholder, classified board, or charter provisions entrench management against minority investors?",
+      "where_to_find": "DEF 14A (Corporate Governance, Board Independence, Voting Rights) and Form 10-K Description of Securities exhibit (Exhibit 4)",
+      "red_flag": "Super-voting founder shares with low economic stake and no sunset, 'controlled company' governance exemptions, or non-independent / over-tenured audit committee oversight.",
+      "sibling_skill": "insider-and-institutional-ownership"
+    },
+    {
+      "id": "own_insider_buying_selling",
+      "area": "ownership_and_insider_activity",
+      "criticality": "high",
+      "question": "Have senior officers and directors bought or sold shares on the open market over the past 12 months, and are sales discretionary or under pre-scheduled Rule 10b5-1 plans?",
+      "where_to_find": "SEC EDGAR Form 4 filings (codes P purchase vs S sale; Rule 10b5-1 checkbox) and Form 10-K Item 9B / Form 10-Q Part II Item 5 (Rule 10b5-1 trading arrangements)",
+      "red_flag": "Clustered discretionary open-market sales (code S, non-10b5-1) by CEO/CFO into strength or ahead of weak quarters, newly adopted heavy 10b5-1 sale plans, or negligible insider ownership.",
+      "sibling_skill": "insider-and-institutional-ownership"
+    },
+    {
+      "id": "own_insider_pledging_margin",
+      "area": "ownership_and_insider_activity",
+      "criticality": "high",
+      "question": "Have founders, executives, or controlling holders pledged shares as loan collateral, creating forced-margin-call selling risk?",
+      "where_to_find": "DEF 14A Beneficial Ownership table footnotes, DEF 14A anti-pledging/hedging policy disclosure, and Schedule 13D Item 6",
+      "red_flag": "Large insider or sponsor stakes pledged as collateral without strict caps, or board waivers granted to an existing anti-pledging policy.",
+      "sibling_skill": "insider-and-institutional-ownership"
+    },
+    {
+      "id": "own_major_holders_activists",
+      "area": "ownership_and_insider_activity",
+      "criticality": "standard",
+      "question": "Who holds >5% stakes (activists, private-equity sponsors, strategic partners, index funds), and do recent amendments signal an exit, proxy contest, or control shift?",
+      "where_to_find": "SEC EDGAR Schedule 13D (including Item 4 Purpose of Transaction), Schedule 13G, and DEF 14A Beneficial Ownership table",
+      "red_flag": "Private-equity sponsor or founder distributing a large block, activist 13D alleging governance/capital failures, or a single controlling holder able to dictate unfavorable M&A terms.",
+      "sibling_skill": "insider-and-institutional-ownership"
+    },
+    {
+      "id": "own_institutional_flows_crowding",
+      "area": "ownership_and_insider_activity",
+      "criticality": "standard",
+      "question": "How concentrated is the institutional shareholder register (accounting for Form 13F's 45-day lag and long-only US scope), and is there crowding or de-grossing risk?",
+      "where_to_find": "SEC EDGAR Form 13F-HR filings (quarterly institutional holdings, filed up to 45 days after quarter-end; omits shorts and non-US listings)",
+      "red_flag": "Heavy concentration in a handful of high-turnover multi-manager hedge funds (crowding/de-grossing risk) or broad institutional exit masked by rising retail ownership.",
+      "sibling_skill": "insider-and-institutional-ownership"
+    },
+    {
+      "id": "own_lockups_sponsor_overhang",
+      "area": "ownership_and_insider_activity",
+      "criticality": "standard",
+      "question": "Are IPO, SPAC, or M&A lock-up expirations, secondary resale registrations, or earnout share releases scheduled within the next 12 months?",
+      "where_to_find": "Form S-1/S-3 resale registration statements, Form 10-K Item 5 / Item 8 Equity footnote, and Form 8-K Item 1.01 lock-up and registration-rights agreements",
+      "red_flag": "Large insider or sponsor blocks coming off lock-up or registered for resale on Form S-3 that dwarf average daily trading volume.",
+      "sibling_skill": "capital-structure-and-dilution"
+    },
+    {
+      "id": "leg_litigation_contingencies",
+      "area": "legal_regulatory_and_contingent_liabilities",
+      "criticality": "critical",
+      "question": "What material lawsuits, class actions, IP disputes, or arbitrations are pending, and what are the accrued reserves versus disclosed reasonably possible loss ranges?",
+      "where_to_find": "Form 10-K Item 3 (Legal Proceedings), Form 10-Q Part II Item 1, and Item 8 Commitments and Contingencies footnote (ASC 450-20)",
+      "red_flag": "Large or uncapped 'reasonably possible' loss ranges relative to cash/equity, adverse verdicts or injunctions on core products, or repeated 'cannot estimate' boilerplate while legal expense surges.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "leg_regulatory_investigations",
+      "area": "legal_regulatory_and_contingent_liabilities",
+      "criticality": "critical",
+      "question": "Is the company facing active SEC, DOJ, FTC, FDA, CFPB, or foreign antitrust/regulatory investigations, subpoenas, Wells notices, or consent decrees?",
+      "where_to_find": "Form 10-K Item 3, Item 1A Risk Factors, Item 8 Contingencies footnote, Form 10-Q Part II Item 1, and Form 8-K filings",
+      "red_flag": "Criminal or civil enforcement subpoenas, Wells notices, FDA warning letters or clinical holds, or antitrust enforcement threatening core economics or pending deals.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "leg_product_cyber_environmental",
+      "area": "legal_regulatory_and_contingent_liabilities",
+      "criticality": "high",
+      "question": "Are there material product-liability, recall, environmental remediation, or cybersecurity incident exposures that could halt operations or create tail liabilities?",
+      "where_to_find": "Form 10-K Item 1C (Cybersecurity), Item 3, Item 8 Warranty/Environmental/Contingencies footnotes, and Form 8-K Item 1.05 (Material Cybersecurity Incidents)",
+      "red_flag": "Form 8-K Item 1.05 material cyber incident impairing billing/operations, recurring product recalls or rising warranty reserves as a % of sales, or expanding environmental remediation liabilities.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "leg_licensing_regulatory_moat",
+      "area": "legal_regulatory_and_contingent_liabilities",
+      "criticality": "standard",
+      "question": "Does the business depend on expiring patents, government licenses, reimbursement schedules, subsidies, tariffs, or export controls under active review?",
+      "where_to_find": "Form 10-K Item 1 (Government Regulation and Intellectual Property) and Item 1A (Risk Factors YoY comparison)",
+      "red_flag": "Core earnings dependent on a single near-term patent cliff or license renewal, announced export-control/tariff barriers, or reimbursement/subsidy cuts advancing through regulators.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "leg_risk_factor_changes",
+      "area": "legal_regulatory_and_contingent_liabilities",
+      "criticality": "standard",
+      "question": "What new, expanded, or tense-shifted risks appeared in the latest 10-K/10-Q Risk Factors compared with the prior year?",
+      "where_to_find": "Year-over-year diff of Form 10-K Item 1A and Form 10-Q Part II Item 1A (Risk Factors)",
+      "red_flag": "Hypothetical 'may/could occur' language quietly rewritten to past-tense 'has occurred' regarding breaches, customer losses, disputes, supply failures, or lender covenant pressure.",
+      "sibling_skill": "sec-filing-due-diligence"
+    },
+    {
+      "id": "csc_customer_concentration",
+      "area": "customers_suppliers_and_concentration",
+      "criticality": "critical",
+      "question": "Does any single customer or distributor account for >=10% of revenue or trade receivables, and what is the operating-income impact of a 20-30% order cut?",
+      "where_to_find": "Form 10-K Item 8 Segment and Entity-Wide Disclosures footnote (ASC 280-10-50-42 / IFRS 8 para. 34 for >=10% customers), Credit Risk footnote, and Item 1A Risk Factors",
+      "red_flag": "One or two customers above 20-30% of revenue on cancellable POs, rising share of receivables tied to a single buyer, or a major buyer visibly cutting CapEx or dual-sourcing.",
+      "sibling_skill": "macroplane-supply-chain"
+    },
+    {
+      "id": "csc_supplier_sole_source",
+      "area": "customers_suppliers_and_concentration",
+      "criticality": "high",
+      "question": "Does the company rely on sole-source or geopolitically concentrated suppliers (foundry, specialty materials, platform gatekeeper) without qualified backups?",
+      "where_to_find": "Form 10-K Item 1 (Manufacturing / Raw Materials), Item 1A Risk Factors, and Item 8 Purchase Commitments footnote",
+      "red_flag": "Sole-source critical input or platform dependency with multi-quarter requalification lead times, binding minimum-purchase commitments, or active component shortages curtailing shipments.",
+      "sibling_skill": "macroplane-supply-chain"
+    },
+    {
+      "id": "csc_contract_terms_backlog",
+      "area": "customers_suppliers_and_concentration",
+      "criticality": "high",
+      "question": "How binding are customer contracts and backlog (take-or-pay vs cancellable POs, remaining performance obligations, cost pass-through clauses)?",
+      "where_to_find": "Form 10-K Item 1 (Backlog), Item 7 MD&A, and Item 8 Revenue footnote (Remaining Performance Obligations under ASC 606)",
+      "red_flag": "Headline backlog dominated by non-binding framework ceilings or cancellable purchase orders, or fixed-price multi-year contracts lacking inflation/commodity pass-through protection.",
+      "sibling_skill": "macroplane-supply-chain"
+    },
+    {
+      "id": "csc_channel_distributor_passthrough",
+      "area": "customers_suppliers_and_concentration",
+      "criticality": "standard",
+      "question": "Does revenue pass through distributors, resellers, or contract manufacturers where channel inventory buildup can disguise end-user demand?",
+      "where_to_find": "Form 10-K Item 1 (Distribution Channels), Item 7 MD&A (sell-in vs sell-through commentary), and Item 8 Revenue Recognition (returns, rebates, price protection)",
+      "red_flag": "Revenue booked on sell-in while distributor weeks-of-inventory climb, rising return/rebate allowances, or downstream OEM customers reporting excess inventory destocking.",
+      "sibling_skill": "macroplane-supply-chain"
+    },
+    {
+      "id": "csc_geographic_geopolitical_exposure",
+      "area": "customers_suppliers_and_concentration",
+      "criticality": "standard",
+      "question": "What share of revenue, manufacturing footprint, and net assets sits in jurisdictions exposed to tariffs, export controls, sanctions, or FX repatriation limits?",
+      "where_to_find": "Form 10-K Item 8 Geographic Information footnote (ASC 280 / IFRS 8), Item 2 (Properties), and Item 1A Risk Factors",
+      "red_flag": "Heavy sales or physical plant concentration in tariff- or sanction-exposed jurisdictions with unhedged local-currency mismatch or restricted cash repatriation.",
+      "sibling_skill": "macroplane-supply-chain"
+    },
+    {
+      "id": "val_ev_bridge_integrity",
+      "area": "valuation_and_expectations",
+      "criticality": "critical",
+      "question": "Is the enterprise-value bridge reconciled from primary balance-sheet footnotes (all share classes, diluted shares, unrestricted cash, debt, leases, preferreds, NCI, unconsolidated stakes) in consistent currency and scale?",
+      "where_to_find": "Latest Form 10-K/10-Q Balance Sheet and Debt, Lease, Equity, and EPS footnotes, plus valuation-date exchange share quote and spot FX rate",
+      "red_flag": "Basic shares used instead of diluted, restricted cash netted against debt, preferreds/NCI/convertibles omitted, or currency/ADR-ratio mismatch between share price and financials.",
+      "sibling_skill": "reverse-dcf-valuation"
+    },
+    {
+      "id": "val_implied_expectations_rdcf",
+      "area": "valuation_and_expectations",
+      "criticality": "high",
+      "question": "What explicit revenue growth rate and steady-state unlevered FCF margin (net of SBC) does the current share price imply, and how sensitive is it to terminal value?",
+      "where_to_find": "Current share price, reconciled EV bridge, Form 10-K/10-Q financials, and FRED risk-free Treasury yields",
+      "red_flag": "Implied 5-10 year revenue CAGR far above historical organic growth and corporate base rates, terminal value exceeding 80% of EV, or valuation dependent on treating SBC as free cash.",
+      "sibling_skill": "reverse-dcf-valuation"
+    },
+    {
+      "id": "val_peer_multiples_normalization",
+      "area": "valuation_and_expectations",
+      "criticality": "standard",
+      "question": "How do EV/EBIT, EV/EBITDA, EV/Revenue, and P/E compare to true peers on an accounting-consistent and mid-cycle basis, and what justifies any spread?",
+      "where_to_find": "Primary issuer and peer Form 10-K/10-Q filings (aligned fiscal periods, lease, SBC, and R&D capitalization adjustments)",
+      "red_flag": "Apparent multiple discount driven by peak-cycle margins, unadjusted lease/pension debt, or cherry-picked higher-growth peers.",
+      "sibling_skill": "comparable-company-analysis"
+    },
+    {
+      "id": "val_consensus_revisions_catalysts",
+      "area": "valuation_and_expectations",
+      "criticality": "standard",
+      "question": "Are forward revenue and earnings expectations revising up or down, and what dated catalysts (earnings, refinancing, regulatory/legal milestones) will test the thesis?",
+      "where_to_find": "Form 8-K Item 2.02 management guidance, issuer investor-relations event calendar, and sell-side consensus revision history where available",
+      "red_flag": "Stock appearing cheap only because price fell ahead of downward estimate revisions (value trap), or a near-term binary catalyst with unpriced downside.",
+      "sibling_skill": "earnings-review"
+    },
+    {
+      "id": "mkt_trading_liquidity_float",
+      "area": "market_structure",
+      "criticality": "high",
+      "question": "What are public free float, 30-90 day average daily dollar volume (ADV), and typical bid-ask spread relative to intended position size?",
+      "where_to_find": "Exchange trading data (ADV, dollar volume, bid-ask spread), Form 10-K cover page (public float of non-affiliates), and DEF 14A beneficial ownership table",
+      "red_flag": "Thin dollar ADV requiring multiple trading days to enter or exit, wide bid-ask spreads (>50-100 bps), or low free float (<20% of shares) creating air-pocket gap risk.",
+      "sibling_skill": null
+    },
+    {
+      "id": "mkt_short_interest_days_to_cover",
+      "area": "market_structure",
+      "criticality": "high",
+      "question": "What are short interest as a percentage of float, days to cover (short interest / ADV), and recent trend, and what is the identifiable short thesis?",
+      "where_to_find": "FINRA / exchange bi-monthly short-interest reports (published twice monthly with a 1-2 week settlement lag) and SEC fails-to-deliver / Reg SHO threshold security lists",
+      "red_flag": "High or rising short interest (>10-15% of float) paired with unresolved accounting/governance flags (warning for longs), or high days-to-cover (>5-7 days) creating squeeze risk (warning for shorts).",
+      "sibling_skill": null
+    },
+    {
+      "id": "mkt_borrow_availability_cost",
+      "area": "market_structure",
+      "criticality": "standard",
+      "question": "Is the security general collateral or hard-to-borrow (special), what is the indicative annual borrow fee, and is recall or buy-in risk elevated (critical for short or pair trades)?",
+      "where_to_find": "Broker or prime-broker stock-loan desk borrow quotes, exchange Reg SHO threshold security list, and SEC fails-to-deliver files (not disclosed in issuer SEC filings)",
+      "red_flag": "Hard-to-borrow / special fee (>5-10% annualized) eroding short carry, persistent fails-to-deliver on the Reg SHO threshold list, or scarce institutional lendable inventory.",
+      "sibling_skill": null
+    },
+    {
+      "id": "mkt_listing_index_corporate_actions",
+      "area": "market_structure",
+      "criticality": "standard",
+      "question": "Are there ADR/cross-listing mechanics, impending index additions/deletions, reverse splits, or listing-compliance notices affecting trading flows?",
+      "where_to_find": "Form 10-K/20-F cover page, Form F-6 (ADR depositary terms), Form 8-K Item 3.01 (minimum bid-price / delisting notices), and exchange/index announcements",
+      "red_flag": "Minimum bid-price or listing deficiency notice (Form 8-K Item 3.01), impending forced passive selling from index deletion, or illiquid ADR trading off parity with local shares.",
+      "sibling_skill": "sec-filing-due-diligence"
+    }
+  ]
+}

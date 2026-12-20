@@ -54,6 +54,13 @@ The script computes risk per share `|entry - stop|` plus round-trip costs, conve
 
 With Macroplane connected at `https://macroplane.com/mcp`, use `get_company` to confirm the listing exchange, quote currency and share class before setting `entry`, `stop`, `target` and `fx_rate`. Use `get_portfolio_holdings` and `get_portfolio_risk` to read the account base currency, open positions and risk exposures, then convert those into account-currency `existing_positions` risk amounts instead of copying weights. Use `get_company_news` for earnings and corporate-event dates that could gap through the stop. Keep stop levels, win probability, payoff ratio and cost assumptions as the user's inputs, and if the MCP connection is unavailable rely on a broker statement or export while labelling missing data.
 
+## Related skills
+
+- `trade-idea-construction`: use when the stop and target have not been set or tested yet.
+- `pair-trade-construction`: use when the position has two legs.
+- `options-payoff-and-greeks`: use when the maximum loss comes from an option structure.
+- `merger-arbitrage`: use when the loss to size from is a deal break.
+
 ## Worked example
 
 [Size a long position with costs, FX and a heat limit](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

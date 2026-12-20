@@ -58,6 +58,13 @@ JSON
 
 When authenticated to Macroplane MCP at `https://macroplane.com/mcp`, use `get_company` to confirm listing, currency and sector (screening out banks, insurers and REITs before scoring), `get_company_financials` for two consecutive annual statements, `get_company_ratios` to cross-check margin, turnover and leverage ratios, and `get_company_news` to spot restatements, auditor changes, M&A or fiscal-year shifts before running the local script. Verify disputed line items and footnotes against primary issuer filings.
 
+## Related skills
+
+- `sec-filing-due-diligence`: use when the inputs need period alignment or a flagged footnote needs reading.
+- `capital-structure-and-dilution`: use when a distress flag calls for the maturity schedule and cash runway.
+- `earnings-review`: use when the question is one quarter's beat, not a multi-year screen.
+- `due-diligence-checklist`: use when the screens are one part of a full review.
+
 ## Worked example
 
 [Northwind Components forensic screen](references/example.md). Use the example for the method only. Replace every figure with evidence from the current case.

@@ -24,6 +24,15 @@ Use the user's authenticated Macroplane MCP connection at `https://macroplane.co
 - Build a bear, base and bull sensitivity around one or two measurable drivers when inputs permit. Show the arithmetic, valuation date and implied expectations. For enterprise multiples bridge enterprise value to equity using net debt and other claims, then divide by diluted shares. Without reliable inputs give the break-even condition instead of a price target.
 - Identify the next disclosure to check, what would invalidate the thesis and how that would affect sizing. Make uncertainty explicit when evidence conflicts or is unavailable. Verify units, dates and source links before answering. Keep research separate from trading or saving a thesis.
 
+## Related skills
+
+- `due-diligence-checklist`: use when the thesis needs a record of what was checked and what blocks a decision.
+- `macroplane-supply-chain`: use when the thesis rests on a customer or supplier link.
+- `earnings-review`: use when a quarterly report tests the thesis.
+- `reverse-dcf-valuation`: use when you need to know what the price already assumes.
+- `trade-idea-construction`: use when the thesis is ready to become a dated idea with levels.
+- `research-report-writing`: use when the thesis has to be written up for someone else.
+
 ## Worked example
 
 [Work backward from the price to the operating assumptions](references/example.md) with synthetic data. Use the example for the method only. Replace every figure with evidence from the current case.

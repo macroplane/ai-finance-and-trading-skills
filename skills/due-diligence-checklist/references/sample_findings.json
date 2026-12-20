@@ -1,0 +1,103 @@
+{
+  "company": "Redwood Precision Systems",
+  "as_of": "2026-08-15",
+  "max_evidence_age_days": 120,
+  "findings": [
+    {
+      "item_id": "fin_filing_timeliness",
+      "status": "clear",
+      "evidence": "SEC EDGAR submissions index and Form 10-Q Q2 2026",
+      "source_type": "primary",
+      "evidence_date": "2026-08-05",
+      "note": "FY2025 10-K and Q1-Q2 2026 10-Qs filed on time; no Form 12b-25 or Item 3.01 notices."
+    },
+    {
+      "item_id": "fin_restatements_non_reliance",
+      "status": "clear",
+      "evidence": "Form 10-K FY2025 cover page and 3-year Form 8-K index",
+      "source_type": "primary",
+      "evidence_date": "2026-08-05",
+      "note": "No Form 8-K Item 4.02, 10-K/A restatements, or clawback triggers in past three years."
+    },
+    {
+      "item_id": "fin_period_alignment_calendar",
+      "status": "clear",
+      "evidence": "Form 10-K FY2025 and Form 10-Q Q2 2026 face statements",
+      "source_type": "primary",
+      "evidence_date": "2026-08-05",
+      "note": "December 31 fiscal year-end, USD millions, Q1-Q2 periods aligned with no stub periods."
+    },
+    {
+      "item_id": "bue_revenue_model",
+      "status": "clear",
+      "evidence": "Form 10-K FY2025 Item 1 and Form 10-Q Q2 2026 Note 3",
+      "source_type": "primary",
+      "evidence_date": "2026-08-05",
+      "note": "72% precision sensor hardware and 28% multi-year calibration service contracts; KPIs reconcile to GAAP."
+    },
+    {
+      "item_id": "acc_cash_conversion_accruals",
+      "status": "concern",
+      "evidence": "Form 10-Q Q2 2026 Statement of Cash Flows",
+      "source_type": "primary",
+      "evidence_date": "2026-08-05",
+      "note": "TTM operating cash flow $26M trails GAAP net income $44M; receivables rose 34% YoY vs 14% sales growth."
+    },
+    {
+      "item_id": "acc_revenue_recognition_receivables",
+      "status": "not_checked",
+      "evidence": "",
+      "source_type": "none",
+      "evidence_date": null,
+      "note": "Need FY2025 10-K Note 4 contract assets and Q2 2026 receivables aging schedule to explain receivables jump."
+    },
+    {
+      "item_id": "acc_goodwill_intangibles_impairment",
+      "status": "not_applicable",
+      "evidence": "Form 10-Q Q2 2026 Balance Sheet",
+      "source_type": "primary",
+      "evidence_date": "2026-08-05",
+      "note": "Organic history only; balance sheet carries zero goodwill and zero acquired intangibles."
+    },
+    {
+      "item_id": "cap_going_concern_runway",
+      "status": "clear",
+      "evidence": "Form 10-K FY2025 Auditor Report and Note 1",
+      "source_type": "primary",
+      "evidence_date": "2026-02-28",
+      "note": "Unqualified opinion with no going-concern paragraph as of FY2025; needs refresh against Q2 2026 10-Q liquidity note."
+    },
+    {
+      "item_id": "cap_debt_maturity_covenants",
+      "status": "clear",
+      "evidence": "Sell-side broker credit summary dated 2026-08-10",
+      "source_type": "secondary",
+      "evidence_date": "2026-08-10",
+      "note": "Summary cites $180M term loan due 2029 and 2.1x net leverage; not yet verified in Q2 2026 10-Q Debt footnote."
+    },
+    {
+      "item_id": "gov_internal_controls_icfr",
+      "status": "red_flag",
+      "evidence": "Form 10-Q Q2 2026 Part I Item 4 and Form 10-K FY2025 Item 9A",
+      "source_type": "primary",
+      "evidence_date": "2026-08-05",
+      "note": "Material weakness in revenue-cutoff IT general controls first disclosed in FY2025 10-K remains unremediated."
+    },
+    {
+      "item_id": "csc_customer_concentration",
+      "status": "concern",
+      "evidence": "Form 10-K FY2025 Note 16 (ASC 280 major customers)",
+      "source_type": "primary",
+      "evidence_date": "2026-02-28",
+      "note": "Customer A represented 28% of FY2025 revenue on annual purchase orders; no interim update in Q2 2026 10-Q."
+    },
+    {
+      "item_id": "mkt_borrow_availability_cost",
+      "status": "not_checked",
+      "evidence": "",
+      "source_type": "none",
+      "evidence_date": null,
+      "note": "No prime-broker stock-loan quote obtained; long-only review."
+    }
+  ]
+}
