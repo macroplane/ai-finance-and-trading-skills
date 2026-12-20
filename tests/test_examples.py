@@ -7,12 +7,15 @@ from examples import render
 
 class WorkedExamplesTest(unittest.TestCase):
     def test_skills_ship_self_contained_examples(self):
-        readme = (render.SKILLS.parent / "README.md").read_text()
+        root = render.SKILLS.parent
+        readme = (root / "README.md").read_text()
+        guide = (root / "docs/using-the-skills.md").read_text()
         for entry in render.SKILLS.glob("*/SKILL.md"):
             with self.subTest(skill=entry.parent.name):
                 example = entry.parent / "references/example.md"
                 self.assertIn("(references/example.md)", entry.read_text())
-                self.assertIn(str(example.relative_to(render.SKILLS.parent)), readme)
+                self.assertIn(f"/blob/main/{entry.relative_to(root)})", readme)
+                self.assertIn(f"(../{example.relative_to(root)})", guide)
                 for link in re.findall(r"\]\(([^)]+)\)", example.read_text()):
                     target = (example.parent / link).resolve()
                     self.assertIn(entry.parent, target.parents)

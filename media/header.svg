@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 220" role="img" aria-labelledby="t d">
+  <title id="t">Supply chain graph feeding a price chart with entry, target and stop levels</title>
+  <desc id="d">Three suppliers link to one company, which links to two buyers. Beside the graph a price line rises from an entry level toward a target above a stop level.</desc>
+  <g fill="none" stroke="#7c8aa5" stroke-width="2" stroke-linecap="round">
+    <path d="M92 46 C150 46 160 110 216 110"/>
+    <path d="M92 110 H216"/>
+    <path d="M92 174 C150 174 160 110 216 110"/>
+    <path d="M244 110 C300 110 306 70 364 70"/>
+    <path d="M244 110 C300 110 306 150 364 150"/>
+  </g>
+  <g fill="#3b82f6">
+    <circle cx="78" cy="46" r="14"/>
+    <circle cx="78" cy="110" r="14"/>
+    <circle cx="78" cy="174" r="14"/>
+  </g>
+  <circle cx="230" cy="110" r="20" fill="#ec4899"/>
+  <g fill="#10b981">
+    <circle cx="378" cy="70" r="14"/>
+    <circle cx="378" cy="150" r="14"/>
+  </g>
+  <g stroke-width="2" stroke-dasharray="6 6" fill="none">
+    <path d="M470 52 H840" stroke="#10b981"/>
+    <path d="M470 128 H840" stroke="#7c8aa5"/>
+    <path d="M470 172 H840" stroke="#ef4444"/>
+  </g>
+  <path d="M470 128 L512 140 L554 118 L596 126 L638 96 L680 104 L722 78 L764 86 L806 62 L840 58" fill="none" stroke="#3b82f6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="470" cy="128" r="7" fill="#3b82f6"/>
+  <circle cx="840" cy="58" r="7" fill="#3b82f6"/>
+</svg>

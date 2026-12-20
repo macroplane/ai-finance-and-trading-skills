@@ -1,0 +1,21 @@
+{
+  "account_equity": 200000,
+  "risk_pct": 0.75,
+  "direction": "long",
+  "entry": 40,
+  "stop": 36,
+  "target": 52,
+  "lot_size": 1,
+  "tick_size": 0.01,
+  "fee_per_share": 0.02,
+  "slippage_per_share": 0.03,
+  "fx_rate": 1.27,
+  "max_position_pct": 10,
+  "max_heat_pct": 1.25,
+  "existing_positions": [
+    {"symbol": "Harbor Logistics", "risk_amount": 820},
+    {"symbol": "Cedar Health", "risk_amount": 640}
+  ],
+  "win_probability": 0.4,
+  "payoff_ratio": 3
+}
