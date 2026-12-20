@@ -52,7 +52,12 @@ It recomputes each P&L from prices and lists any that differ from the reported f
 Reading is the default. To log, update or close an idea, obtain explicit authorization for that specific change. These calls change the user's record.
 
 - `create_trade_idea` logs an idea. It takes `title`, `direction` (`long` or `short`), `ticker`, `entry_date` and optional `rationale`, `pair_ticker`, `entry_price`, `pair_entry_price`, `target_price`, `stop_price`, `review_by_date`, `thesis_id`, `basket` (id or slug) and `tags`. Omit `entry_price` to use the stored close on or just before `entry_date`. A long needs its target above entry and its stop below. A short needs the reverse. A pair has no spread fields, so write its spread target and stop into `rationale`. Leave `global` unset. House ideas are published by administrators. The result has the same shape as `get_trade_idea`.
-- Updating and closing have no MCP tool. With an API key from Settings, `POST https://macroplane.com/api/v1/trade-ideas/{id}/updates` takes `note` and optional `new_target_price` or `new_stop_price`. `POST /api/v1/trade-ideas/{id}/close` takes `close_reason` (`target`, `stop`, `manual`, `expired`) and optional `exit_date` and `exit_price`.
+- `add_trade_idea_update` adds a dated `note` to the timeline. Pass `new_target_price` or `new_stop_price` (or `clear_target`, `clear_stop`) to move a level in the same entry. The previous and new values are stored and cannot be edited later. Use it for what happened and what was decided.
+- `update_trade_idea` edits the idea itself: `title`, `rationale`, `tags`, `target_price`, `stop_price`, `review_by_date`, `thesis_id` and `basket`. Pass only the fields to change, and give the reason for a moved level in `level_change_note`. `direction`, `ticker`, `pair_ticker`, `entry_date` and `entry_price` can be corrected in the first 24 hours and are refused after that. Leave `global` unset.
+- `close_trade_idea` takes `close_reason` (`target`, `stop`, `manual`, `expired`) and optional `exit_date`, `exit_price` and `pair_exit_price`. Omitted prices use the stored close on or just before the exit date. Closing cannot be undone, and the idea then counts in the track record.
+- A closed idea accepts notes and no level changes. Deleting an idea has no MCP tool. The owner does it in the app.
+
+All three return the idea in the `get_trade_idea` shape. They work on the caller's own ideas. House ideas are changed by administrators.
 
 Write the rationale as the falsifiable claim, the levels and the review date. Recording an idea places no order and moves no money. Sizing is a separate decision.
 
