@@ -25,6 +25,8 @@ Published formulas and sources:
        metric_cal = (months_fy1 / 12) * fy1 + (months_fy2 / 12) * fy2
 4. Multiples: EV/Sales, EV/EBITDA, EV/EBIT (null with reason if denominator <= 0 or EV <= 0);
    P/E = equity_value / cal_net_income or price / cal_eps (null with reason if earnings <= 0).
+   Forward ebitda and ebit are optional: leave them out or pass null when no source supplies
+   them and EV/EBITDA and EV/EBIT are withheld for that company. Never pass zero for unknown.
 5. Peer Quartiles — Hyndman & Fan (1996), "Sample Quantiles in Statistical Packages",
    The American Statistician, 50(4), 361-365, Definition 7 (linear interpolation, R type=7 /
    NumPy linear / Excel QUARTILE.INC): h = (n - 1) * p; q(p) = x_lo + (h - lo) * (x_hi - x_lo).
@@ -106,15 +108,17 @@ def _check_obj(raw, label, allowed, required=()):
 
 
 def _parse_fy(raw, label):
-    _check_obj(raw, label, ALLOWED_FY, ("revenue", "ebitda", "ebit"))
+    _check_obj(raw, label, ALLOWED_FY, ("revenue",))
     has_ni, has_eps = raw.get("net_income") is not None, raw.get("eps") is not None
     if has_ni == has_eps:
         raise ValueError(f"{label} must specify exactly one of net_income or eps")
     basis = "net_income" if has_ni else "eps"
     parsed = {
         "revenue": _dec(raw["revenue"], f"{label}.revenue"),
-        "ebitda": _dec(raw["ebitda"], f"{label}.ebitda"),
-        "ebit": _dec(raw["ebit"], f"{label}.ebit"),
+        # A forward EBITDA or EBIT that no source supplies is left out or null, never zero:
+        # the multiples that need it are then withheld for this company.
+        "ebitda": None if raw.get("ebitda") is None else _dec(raw["ebitda"], f"{label}.ebitda"),
+        "ebit": None if raw.get("ebit") is None else _dec(raw["ebit"], f"{label}.ebit"),
         "earnings_basis": basis,
         basis: _dec(raw[basis], f"{label}.{basis}"),
     }
@@ -240,7 +244,7 @@ def calendarise(company, target_month):
     w1, w2 = Decimal(m1) / TWELVE, Decimal(m2) / TWELVE
     fy1, fy2 = company["fy1"], company["fy2"]
     basis = fy1["earnings_basis"]
-    blend = lambda k: w1 * fy1[k] + w2 * fy2[k]
+    blend = lambda k: None if fy1[k] is None or fy2[k] is None else w1 * fy1[k] + w2 * fy2[k]
     return {
         "fiscal_year_end_month": m, "target_calendar_month": target_month,
         "months_fy1": m1, "months_fy2": m2, "weight_fy1": w1, "weight_fy2": w2,
@@ -268,7 +272,7 @@ def compute_company_metrics(company, target_month, as_of_date, warnings):
     rev_g = company["revenue_growth_input"]
     if rev_g is None and company["fy1"]["revenue"] > 0:
         rev_g = (company["fy2"]["revenue"] - company["fy1"]["revenue"]) / company["fy1"]["revenue"]
-    derived_m = cal["ebitda"] / cal["revenue"] if cal["revenue"] > 0 else None
+    derived_m = cal["ebitda"] / cal["revenue"] if cal["ebitda"] is not None and cal["revenue"] > 0 else None
     margin = company["ebitda_margin_input"] if company["ebitda_margin_input"] is not None else derived_m
     if company["ebitda_margin_input"] is not None and derived_m is not None and abs(margin - derived_m) > Decimal("0.05"):
         warnings.append(f"{name}: supplied ebitda_margin ({_out(margin)}) differs by >500 bps from "
@@ -279,6 +283,10 @@ def compute_company_metrics(company, target_month, as_of_date, warnings):
         warnings.append(f"{name}: ebitda_margin ({_out(margin)}) exceeds 100%; verify decimal input (e.g. 0.25 for 25%).")
 
     def ev_mult(denom, lbl):
+        if denom is None:
+            reason = f"Forward {lbl} not supplied for both fiscal years"
+            warnings.append(f"{name}: EV/{lbl} is null ({reason}).")
+            return None, reason
         if denom <= 0:
             reason = f"Calendarised {lbl} is zero or negative"
             warnings.append(f"{name}: EV/{lbl} is null ({reason}).")
@@ -363,6 +371,8 @@ def compute_implied_subject_values(subject, peer_stats, warnings):
         stats = peer_stats[mkey]
         if stats["count_used"] == 0:
             out[mkey] = {"available": False, "reason": f"No peers have a valid {mkey} multiple"}
+        elif denom is None:
+            out[mkey] = {"available": False, "reason": f"Subject forward {dlbl} not supplied for both fiscal years"}
         elif denom <= 0:
             reason = f"Subject calendarised {dlbl} is zero or negative"
             warnings.append(f"Implied valuation via {mkey} unavailable ({reason}).")

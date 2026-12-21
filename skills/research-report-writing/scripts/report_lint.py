@@ -34,7 +34,7 @@ ALL_RULES = [
 
 DEFAULT_REQUIRED_SECTIONS = [
     {"name": "summary_or_view", "pattern": r"^(?!.*(?:change|variant).*view).*\b(summary|conclusion|view|recommendation|takeaways|bottom line)\b"},
-    {"name": "evidence_or_thesis", "pattern": r"\b(evidence|thesis|analysis|variant view|key drivers|fundamentals|investment case)\b"},
+    {"name": "evidence_or_thesis", "pattern": r"\b(evidence|thesis|analysis|variant view|drivers?|fundamentals|investment case|findings|diagnosis|attribution|due diligence|event study)\b"},
     {"name": "valuation", "pattern": r"\b(valuation|price target|target price|dcf|multiples?|scenarios?)\b"},
     {"name": "risks", "pattern": r"\b(risks?|downside|bear case)\b"},
     {"name": "what_would_change_the_view", "pattern": r"(what would change|change (?:the|our) view|invalidation|disconfirm|thesis breakers?)"},
@@ -52,7 +52,7 @@ DEFAULT_RELATIVE_DATE_PATTERNS = [
 ]
 
 DEFAULT_PROMISSORY_PATTERNS = [
-    r"(?<!government-)(?<!parent-)(?<!state-)(?<!federally\s)\bguaranteed\b(?!\s+(?:notes?|bonds?|debt|senior|credit|loan|facility|obligations?|by\s+(?:the\s+)?(?:parent|subsidiar\w*|government|sovereign|state)))",
+    r"(?<!government-)(?<!parent-)(?<!state-)(?<!federally\s)\bguaranteed\b(?!\s+(?:notes?|bonds?|debt|senior|credit|loan|facility|obligations?|margins?|minimums?|minimum\s+\w+|payments?|purchases?|volumes?|capacity|rent|royalt\w+|fees?|by\s+(?:the\s+)?(?:parent|subsidiar\w*|government|sovereign|state)))",
     r"\brisk[- ]free\b(?!\s+(?:rate|yield|benchmark|return\s+benchmark|treasury|proxy|curve))",
     r"\bcan(?:not|'t|\u2019t)\s+(?:lose|miss)\b", r"\bsure\s+thing\b",
     r"\bwill\s+(?:double|triple|quadruple|skyrocket|soar|outperform|beat|surge|rally)\b",
@@ -63,7 +63,8 @@ DEFAULT_PROMISSORY_PATTERNS = [
 
 DEFAULT_NON_ADDITIVE_COLUMN_PATTERNS = [
     r"\b(margin|margins|yoy|qoq|growth|multiple|multiples|p/e|pe|ev/\w+|price|eps|yield"
-    r"|ratio|ratios|avg|average|rate|roic|roe|roa|beta|cagr|irr|wacc|change)\b",
+    r"|ratio|ratios|avg|average|rate|roic|roe|roa|beta|cagr|irr|wacc|change"
+    r"|coverage|probability|likelihood|confidence|percentile|rank|utili[sz]ation)\b",
 ]
 
 # Matches "not investment advice" and the usual longer wordings ("does not constitute
@@ -142,6 +143,11 @@ HR_RE = re.compile(r"^\s*(?:[-*_]\s*){3,}$")
 LIST_ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 FOOTNOTE_DEF_RE = re.compile(r"^\[\^[^\]]+\]:")
 TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$")
+# A one-line table caption: wholly bold or italic, or opening with "Table 3", "Figure 2", "Exhibit 1".
+TABLE_CAPTION_RE = re.compile(
+    r"^\s*(?:(\*\*|__|\*|_)(?=\S).*(?<=\S)\1[.:]?|(?:[*_]{1,2})?(?:table|figure|exhibit|chart)\s+\d+\b.*)\s*$",
+    re.IGNORECASE,
+)
 TABLE_SOURCE_LINE_RE = re.compile(r"^\s*(?:[*_]{1,2})?sources?(?:[*_]{1,2})?\s*:", re.IGNORECASE)
 
 SCALE_FACTORS = {
@@ -403,9 +409,15 @@ def _check_unsourced_figures(doc, cfg):
     src_pats = [re.compile(r["pattern"], re.I) for r in cfg["required_sections"] if r["name"] == "sources"]
     sources_re = src_pats[0] if src_pats else re.compile(r"\b(sources?|references?|citations?|bibliography)\b", re.I)
     findings = []
+    # A caption sits on the line above a table, or one blank line above it, and takes the table's Source line.
+    sourced_table_starts = {t["start_line"] for t in doc["tables"] if t["has_source_below"]}
 
     for block in doc["blocks"]:
         if block["kind"] == "footnote" or (block["section_title"] and sources_re.search(block["section_title"])):
+            continue
+        last_line = block["lines"][-1][0]
+        if (block["kind"] == "paragraph" and len(block["lines"]) == 1 and TABLE_CAPTION_RE.match(block["text"])
+                and (last_line + 1 in sourced_table_starts or last_line + 2 in sourced_table_starts)):
             continue
         cleaned = _unwrap_code(block["text"])
         if not CITATION_RE.search(cleaned) and QUANTITATIVE_RE.search(cleaned):

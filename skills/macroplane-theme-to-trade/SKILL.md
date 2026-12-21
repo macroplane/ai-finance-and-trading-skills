@@ -13,7 +13,7 @@ Use the user's authenticated Macroplane MCP connection at `https://macroplane.co
 
 1. `list_baskets` gives the curated and private baskets. `get_basket_holdings` with `basket` gives members, sides, weights and price changes. `list_basket_adjustments` shows what was added, cut or flipped and why. For a trend, `get_trend` and `get_trend_supply_chain_map` give the layers and the companies in each. `get_category_companies` fills a layer.
 2. Write down the driver of each theme: the budget line it depends on and who controls it. Themes that share a driver are one position however many baskets they span.
-3. For each member, `get_company` for exchange, currency and security type, then `get_consensus_history` for the estimate level, its revision over 30 and 90 days, the number of analysts and price targets. Note the currency of the estimate and the currency of the price separately.
+3. `get_consensus` with `basket` (or up to 100 `tickers`) returns the current consensus for every member in one call: price, estimates for this and next fiscal year, expected growth, the EPS revision over 7, 30 and 90 days, how many analysts raised or cut in the last 30 days, the analyst count and price targets. `currency` is the currency of the price and `financial_currency` the currency of the estimates: keep them apart. `missing` lists members with no consensus stored. Record them as unscored. Use `get_consensus_history` only for a name whose revision path matters: `metric: all` returns every series in one call, and the history starts when daily snapshots began, so check `snapshot_count` before reading a trend into it.
 4. Record every member, including the ones with too little coverage to score. The number that could not be scored is part of the answer.
 
 ## Score and set a stance
@@ -24,10 +24,12 @@ Put the universe in a JSON file and run the bundled screen. It needs Python 3 an
 python3 scripts/candidate_screen.py universe.json
 ```
 
-Each company needs `ticker`, `themes` and `analysts`, plus what is available of `eps_rev_30d_pct`, `eps_rev_prior_60d_pct`, `analysts_up`, `analysts_down`, `revenue_growth_next_y_pct`, `eps_growth_next_y_pct`, `eps_this_y`, `eps_next_y`, `price`, `price_currency` and `eps_currency`. Optional `drivers` maps each theme to its driver. `weights`, `stance` thresholds, `min_analysts` and `shortlist_size` override the defaults.
+Each company needs `ticker`, `themes` and `analysts`, plus what is available of `eps_rev_30d_pct`, `eps_rev_prior_60d_pct`, `analysts_up`, `analysts_down`, `revenue_growth_next_y_pct`, `eps_growth_next_y_pct`, `eps_this_y`, `eps_next_y`, `price`, `price_currency` and `eps_currency`. A row from `get_consensus` works as it is once `themes` is added: the script reads that tool's field names too, and derives the earlier 60 days of revision from the 30-day and 90-day figures. Optional `drivers` maps each theme to its driver. `weights`, `stance` thresholds, `min_analysts` and `shortlist_size` override the defaults.
 
 It scores every company as a percentile inside the supplied universe: 60% estimate revisions and 40% expected growth by default, with a separate valuation score from earnings yield. It sets each theme Overweight, Neutral or Underweight from the median score and the balance of raises and cuts, and prints the rule beside the result. It lists every scored company in rank order, long candidates from Overweight themes, weak candidates from Underweight themes, and the companies it could not score.
 
+- With one theme, such as a single basket, the median score sits near 50 by construction, so the stance rests on revision breadth alone and the script says so. To rate the theme on score as well, add a comparison theme: a second basket, or the same companies split by supply-chain layer.
+- A revision percentage on an estimate near zero is large and meaningless. Check the estimate level before trusting an extreme revision, and drop the name from the score if the base is a few cents.
 - Scores are relative to this universe. A score of 90 in a weak universe says nothing about the market. State the universe whenever a score is quoted.
 - Rising estimates are sell-side numbers and they lag. They describe what analysts have written down, not what customers will order.
 - A forward multiple is computed only when price and estimate share a currency. A listing that trades in one currency and reports in another has no multiple here. Do not fill the gap by hand.

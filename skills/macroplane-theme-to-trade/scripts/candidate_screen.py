@@ -34,6 +34,24 @@ A theme's stance is a rule on its median positioning score and its breadth
 falling ones). The thresholds are inputs, echoed in the output, so the rule
 is stated next to the result.
 
+With a single theme every score is relative to that theme's own members, so
+its median sits near 50 by construction and says nothing about the theme. The
+stance then rests on revision breadth alone: Overweight when raises lead cuts
+by the breadth gap, Underweight when cuts match or outnumber raises.
+
+Field names
+-----------
+A company row may use this script's names or the names Macroplane's
+``get_consensus`` tool returns, so a row from that tool needs only ``themes``
+added: ``analyst_count`` (analysts), ``eps_revisions_up_30d`` and
+``eps_revisions_down_30d`` (analysts_up, analysts_down),
+``rev_growth_next_y_pct`` (revenue_growth_next_y_pct), ``eps_est_current_y``
+and ``eps_est_next_y`` (eps_this_y, eps_next_y), ``currency`` (price_currency)
+and ``financial_currency`` (eps_currency). When ``eps_rev_prior_60d_pct`` is
+absent and ``eps_rev_90d_pct`` is given, the earlier 60 days are derived:
+
+    prior 60d = ((1 + rev_90d / 100) / (1 + rev_30d / 100) - 1) * 100
+
 The weights and thresholds are the analyst's choices. Nothing here predicts
 returns: rising estimates and low multiples are descriptions of consensus.
 """
@@ -44,6 +62,18 @@ import json
 import math
 import statistics
 import sys
+
+# This script's field name -> the name Macroplane's get_consensus tool uses.
+ALIASES = {
+    "analysts": "analyst_count",
+    "analysts_up": "eps_revisions_up_30d",
+    "analysts_down": "eps_revisions_down_30d",
+    "revenue_growth_next_y_pct": "rev_growth_next_y_pct",
+    "eps_this_y": "eps_est_current_y",
+    "eps_next_y": "eps_est_next_y",
+    "price_currency": "currency",
+    "eps_currency": "financial_currency",
+}
 
 DEFAULTS = {
     "min_analysts": 5,
@@ -118,9 +148,19 @@ def _prepare(raw, index, min_analysts):
     if not isinstance(themes, list) or not themes or any(not isinstance(t, str) or not t for t in themes):
         raise InputError(f"{ticker}: themes must be a non-empty list of names")
     company = {"ticker": ticker.strip(), "name": raw.get("name"), "themes": themes, "flags": []}
+
+    def value(field):
+        # The script's own name wins; the get_consensus name is the fallback.
+        found = raw.get(field)
+        return raw.get(ALIASES[field]) if found is None and field in ALIASES else found
+
     for field in ("analysts", "analysts_up", "analysts_down", "eps_rev_30d_pct", "eps_rev_prior_60d_pct",
                   "revenue_growth_next_y_pct", "eps_growth_next_y_pct", "eps_this_y", "eps_next_y", "price"):
-        company[field] = _number(raw.get(field), f"{ticker}.{field}")
+        company[field] = _number(value(field), f"{ticker}.{field}")
+    rev_90d = _number(raw.get("eps_rev_90d_pct"), f"{ticker}.eps_rev_90d_pct")
+    rev_30d = company["eps_rev_30d_pct"]
+    if company["eps_rev_prior_60d_pct"] is None and rev_90d is not None and rev_30d is not None and rev_30d > -100:
+        company["eps_rev_prior_60d_pct"] = ((1 + rev_90d / 100) / (1 + rev_30d / 100) - 1) * 100
     for field in ("analysts", "analysts_up", "analysts_down"):
         if company[field] is not None and company[field] < 0:
             raise InputError(f"{ticker}.{field} must not be negative")
@@ -145,7 +185,7 @@ def _prepare(raw, index, min_analysts):
         company["flags"].append("EPS growth ignored: current-year EPS is not positive")
 
     company["forward_pe"] = None
-    price_currency, eps_currency = raw.get("price_currency"), raw.get("eps_currency")
+    price_currency, eps_currency = value("price_currency"), value("eps_currency")
     if company["price"] is not None and company["eps_next_y"] is not None:
         if company["eps_next_y"] <= 0:
             company["flags"].append("no forward P/E: next-year EPS is not positive")
@@ -163,13 +203,20 @@ def _mean_rank(company, fields, ranks):
     return sum(found) / len(found) if found else None
 
 
-def _stance(scored, rule):
+def _stance(scored, rule, breadth_only=False):
     if len(scored) < rule["min_scored"]:
         return "Not rated", f"fewer than {rule['min_scored']:g} scored members"
     median = statistics.median(c["positioning"] for c in scored)
     raised = sum(1 for c in scored if c["eps_rev_30d_pct"] > 0) / len(scored) * 100
     cut = sum(1 for c in scored if c["eps_rev_30d_pct"] < 0) / len(scored) * 100
     gap = raised - cut
+    if breadth_only:
+        # One theme is the whole universe: its median score is relative to itself.
+        if gap >= rule["min_breadth_gap_pct"]:
+            return "Overweight", "breadth clears the overweight threshold; the median score is not used with one theme"
+        if cut >= raised and cut > 0:
+            return "Underweight", "cuts match or outnumber raises"
+        return "Neutral", "breadth does not clear the overweight threshold; the median score is not used with one theme"
     if median >= rule["overweight_min_score"] and gap >= rule["min_breadth_gap_pct"]:
         return "Overweight", "median score and breadth both clear the overweight thresholds"
     if median <= rule["underweight_max_score"]:
@@ -216,11 +263,12 @@ def screen(data):
             company["flags"].append(f"in {len(company['themes'])} themes: count it once")
 
     theme_names = sorted({theme for c in companies for theme in c["themes"]})
+    single_theme = len(theme_names) == 1
     themes, stance_of = [], {}
     for name in theme_names:
         members = [c for c in companies if name in c["themes"]]
         scored = [c for c in members if not c["excluded"]]
-        stance, reason = _stance(scored, rule)
+        stance, reason = _stance(scored, rule, single_theme)
         stance_of[name] = stance
         themes.append({
             "theme": name,
@@ -260,6 +308,9 @@ def screen(data):
     )[:size]
 
     warnings = []
+    if single_theme:
+        warnings.append("one theme covers the whole universe: scores rank its members against each other, so the "
+                        "stance rests on revision breadth alone. Add a comparison theme to rate it on score as well")
     if not leaders:
         warnings.append("no long candidates: no theme is Overweight under the stated rule")
     if len(eligible) < 20:

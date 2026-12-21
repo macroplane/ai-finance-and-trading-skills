@@ -411,6 +411,26 @@ class CapitalStructureTest(unittest.TestCase):
         self.assertTrue(res_mixed["cash_flow_and_runway"]["high_burn_dispersion"])
         self.assertFalse(res_mixed["cash_flow_and_runway"]["is_burning"])
 
+        # Widely varying quarters that are all positive: the spread is reported, but not as a burn problem.
+        positive = copy.deepcopy(case)
+        positive["quarterly_cash_flows"] = [
+            {"operating_cash_flow": 12, "capex": 2},
+            {"operating_cash_flow": 22, "capex": 2},
+            {"operating_cash_flow": 60, "capex": 2},
+            {"operating_cash_flow": 110, "capex": 2},
+        ]
+        res_positive = CS.analyze(positive)
+        cf_positive = res_positive["cash_flow_and_runway"]
+        self.assertFalse(cf_positive["is_burning"])
+        self.assertIsNone(cf_positive["runway_months"])
+        self.assertGreater(cf_positive["quarterly_fcf_cv"], 0.5)
+        self.assertFalse(cf_positive["high_burn_dispersion"])
+        joined_positive = " ".join(res_positive["warnings"])
+        self.assertIn("all of them positive: no cash burn is implied", joined_positive)
+        self.assertNotIn("accelerating cash burn", joined_positive)
+        # The mixed-sign case above keeps the burn wording.
+        self.assertIn("accelerating cash burn", " ".join(res_mixed["warnings"]))
+
         # Funded debt with interest_expense == 0 and run-rate interest divergence (>35%)
         zero_int_debt = copy.deepcopy(REDWOOD)
         zero_int_debt["interest_expense"] = 0

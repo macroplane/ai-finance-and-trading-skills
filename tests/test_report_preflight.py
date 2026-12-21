@@ -112,6 +112,57 @@ class ReportPreflightTest(unittest.TestCase):
         document["sections"][1]["data_source"] = {"type": "valuation_history", "tickers": ["NWC"], "metrics": ["pe", "p/s"]}
         self.assertEqual(report_preflight.check(document)["findings"], [])
 
+    def test_fields_a_source_ignores(self):
+        document = clean_document()
+
+        def findings_for(kind, source):
+            document["sections"][1] = {"id": "live", "kind": kind, "data_source": source}
+            return report_preflight.check(document)
+
+        # hyperscaler_capex, the default indicator, is market-wide.
+        for indicator in (None, "hyperscaler_capex"):
+            source = {"type": "leading_indicators", "basket_id": "bsk_1", "tickers": ["NWC"]}
+            if indicator:
+                source["indicator"] = indicator
+            result = findings_for("chart", source)
+            self.assertEqual(rules(result, "warning"), ["tickers-ignored", "basket-ignored"])
+            self.assertIn("market-wide", result["findings"][0]["message"])
+            self.assertIn("same for every basket", result["findings"][1]["message"])
+        # The other indicators read the basket.
+        for indicator in ("taiwan_monthly", "institutional_flows"):
+            result = findings_for("table", {"type": "leading_indicators", "indicator": indicator, "basket_id": "bsk_1"})
+            self.assertEqual(result["findings"], [])
+            result = findings_for("table", {"type": "leading_indicators", "indicator": indicator, "tickers": ["NWC"]})
+            self.assertIn("report's source basket", result["findings"][0]["message"])
+
+        for source_type in ("basket_comps", "supply_chain_risk", "sec_filing_events"):
+            self.assertEqual(findings_for("table", {"type": source_type, "basket_id": "bsk_1"})["findings"], [])
+        result = findings_for("table", {"type": "consensus", "tickers": ["NWC"], "basket_id": "bsk_1"})
+        self.assertEqual(rules(result), ["basket-ignored"])
+
+        # macro_series is a table of latest observations: range does nothing.
+        result = findings_for("table", {"type": "macro_series", "metrics": ["DGS10", "sofr"], "range": "1Y"})
+        self.assertEqual(rules(result), ["range-ignored"])
+        self.assertIn("latest observation", result["findings"][0]["message"])
+        result = findings_for("chart", {"type": "macro_series", "metrics": ["DGS10"]})
+        self.assertEqual(rules(result, "error"), ["data-source-kind"])
+        result = findings_for("table", {"type": "macro_series", "metrics": ["DGS10", "VIXCLS"]})
+        self.assertEqual(rules(result), ["data-source-metric-unknown"])
+        self.assertIn("VIXCLS", result["findings"][0]["message"])
+        for source_type in ("company_financials", "valuation_history"):
+            self.assertEqual(
+                findings_for("table", {"type": source_type, "tickers": ["NWC"], "range": "1Y"})["findings"], [])
+        self.assertEqual(findings_for("table", {"type": "supply_chain_risk", "range": "1Y"})["findings"], [])
+        self.assertEqual(rules(findings_for("table", {"type": "basket_comps", "range": "1Y"})), ["range-ignored"])
+
+        result = findings_for("chart", {"type": "valuation_history", "tickers": ["NWC", "ABC"]})
+        self.assertEqual(rules(result), ["tickers-ignored"])
+        self.assertIn("only the first ticker (NWC)", result["findings"][0]["message"])
+
+        # drawdown_1y_pct is an accepted basket_comps metric.
+        self.assertEqual(
+            findings_for("table", {"type": "basket_comps", "metrics": ["ttm_pe", "drawdown_1y_pct"]})["findings"], [])
+
     def test_live_section_needs_no_spec(self):
         document = clean_document()
         self.assertNotIn("spec", document["sections"][1])

@@ -374,10 +374,18 @@ def compute_cash_flow_and_runway(
     else:
         cv, high_disp = None, False
 
-    if high_disp:
+    # Dispersion is a burn warning only when a quarter actually burned cash.
+    burn_disp = high_disp and min_fcf < 0
+    if burn_disp:
         warnings.append(
             "Quarterly free cash flow varies widely across reported quarters; average burn and "
             "runway may mask working-capital swings, seasonality, or accelerating cash burn."
+        )
+    elif high_disp:
+        warnings.append(
+            "Quarterly free cash flow varies widely across reported quarters, all of them positive: "
+            "no cash burn is implied, but trailing and annualised free cash flow may rest on "
+            "working-capital swings, seasonality, or one-off receipts."
         )
     if is_burning and runway is not None and runway < Decimal(12):
         warnings.append(
@@ -397,7 +405,7 @@ def compute_cash_flow_and_runway(
         "avg_monthly_burn": _r2(avg_monthly_burn), "runway_months": _r2(runway),
         "worst_quarter_runway_months": _r2(worst_q_runway),
         "quarterly_fcf_range": _r2(fcf_range), "quarterly_fcf_cv": _r4(cv),
-        "high_burn_dispersion": high_disp,
+        "high_burn_dispersion": burn_disp,
     }
     raise_out = {
         "target_runway_months": _r2(target_months), "raise_discount_pct": _r2(discount_pct),
