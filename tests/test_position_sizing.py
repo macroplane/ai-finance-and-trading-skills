@@ -109,6 +109,19 @@ class PositionSizingTest(unittest.TestCase):
         self.assertIn("zero or negative", result["kelly"]["warning"])
         self.assertEqual(result["warnings"], [result["kelly"]["warning"]])
 
+    def test_small_unit_currency_rate_is_echoed_in_full(self):
+        # A won-quoted share sized from a dollar account: 1 KRW = 0.00074433 USD.
+        result = self.calculate(
+            account_equity=100000, risk_pct=1, direction="long",
+            entry=1270000, stop=947388, fx_rate=0.00074433,
+        )
+        self.assertEqual(result["fx_rate"], 0.00074433)
+        # 1000 / (322612 * 0.00074433) = 4.16 -> 4 shares; 4 * 322612 * 0.00074433 = 960.52
+        self.assertEqual(result["shares"], 4)
+        self.assertEqual(result["actual_amount_at_risk"], 960.52)
+        self.assertEqual(self.calculate(fx_rate=0.9)["fx_rate"], 0.9)
+        self.assertEqual(self.calculate()["fx_rate"], 1)
+
     def test_notional_cap_reduces_shares_and_fractional_lot(self):
         result = self.calculate(account_equity=10000, risk_pct=10, entry=100, stop=90,
                                 max_position_pct=5)

@@ -459,6 +459,64 @@ class ComparableCompanyAnalysisTest(unittest.TestCase):
         self.assertIsNone(res_y["growth_regression"]["r_squared"])
         self.assertTrue(any("extrapolation" in w for w in res_y["warnings"]))
 
+    def test_forward_ebitda_and_ebit_are_optional(self):
+        base = COMPS.analyze(copy.deepcopy(CINDER_CASE))
+
+        # Subject with no forward EBITDA or EBIT: null in one year, absent in the other.
+        data = copy.deepcopy(CINDER_CASE)
+        data["subject"].pop("ebitda_margin")
+        data["subject"]["fy1"].update({"ebitda": None, "ebit": None})
+        del data["subject"]["fy2"]["ebitda"], data["subject"]["fy2"]["ebit"]
+        res = COMPS.analyze(data)
+        subject = res["subject"]
+        self.assertIsNone(subject["calendarised"]["ebitda"])
+        self.assertIsNone(subject["calendarised"]["ebit"])
+        self.assertIsNone(subject["operating_metrics"]["ebitda_margin"])
+        for key, label in (("ev_ebitda", "EBITDA"), ("ev_ebit", "EBIT")):
+            self.assertEqual(subject["multiples"][key],
+                             {"value": None, "reason": f"Forward {label} not supplied for both fiscal years"})
+            self.assertEqual(res["implied_subject_valuation"][key],
+                             {"available": False, "reason": f"Subject forward {label} not supplied for both fiscal years"})
+        # Everything that does not need them is unchanged.
+        self.assertEqual(subject["multiples"]["ev_sales"], base["subject"]["multiples"]["ev_sales"])
+        self.assertEqual(subject["multiples"]["pe"], base["subject"]["multiples"]["pe"])
+        self.assertEqual(subject["valuation"], base["subject"]["valuation"])
+        self.assertEqual(res["implied_subject_valuation"]["ev_sales"], base["implied_subject_valuation"]["ev_sales"])
+        self.assertEqual(res["implied_subject_valuation"]["pe"], base["implied_subject_valuation"]["pe"])
+        self.assertEqual(res["peer_statistics"], base["peer_statistics"])
+        self.assertIn("Cinder Motion Systems: EV/EBITDA is null (Forward EBITDA not supplied for both fiscal years).",
+                      res["warnings"])
+
+        # A figure in one year only cannot be calendarised either.
+        data = copy.deepcopy(CINDER_CASE)
+        data["subject"].pop("ebitda_margin")
+        data["subject"]["fy2"]["ebitda"] = None
+        res = COMPS.analyze(data)
+        self.assertIsNone(res["subject"]["multiples"]["ev_ebitda"]["value"])
+        self.assertEqual(res["subject"]["multiples"]["ev_ebit"], base["subject"]["multiples"]["ev_ebit"])
+
+        # A peer without them drops out of those two peer statistics only.
+        data = copy.deepcopy(CINDER_CASE)
+        peer = data["peers"][0]
+        peer.pop("ebitda_margin", None)
+        for year in ("fy1", "fy2"):
+            peer[year]["ebitda"] = None
+            peer[year]["ebit"] = None
+        res = COMPS.analyze(data)
+        base_stats, stats = base["peer_statistics"]["multiples"], res["peer_statistics"]["multiples"]
+        for key in ("ev_ebitda", "ev_ebit"):
+            self.assertEqual(stats[key]["count_used"], base_stats[key]["count_used"] - 1)
+            self.assertEqual(stats[key]["excluded_count"], base_stats[key]["excluded_count"] + 1)
+        self.assertEqual(stats["ev_sales"], base_stats["ev_sales"])
+        self.assertEqual(stats["pe"], base_stats["pe"])
+        self.assertIsNone(res["peers"][0]["multiples"]["ev_ebitda"]["value"])
+
+        # Still a number when given: a string is rejected, not read as missing.
+        data = copy.deepcopy(CINDER_CASE)
+        data["subject"]["fy1"]["ebitda"] = "n/a"
+        with self.assertRaisesRegex(ValueError, "finite number"):
+            COMPS.analyze(data)
+
     def test_validation_errors(self):
         mutations = [
             ("non_dict", lambda _: [1, 2], "must be an object"),

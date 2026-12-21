@@ -286,7 +286,8 @@ def size_position(inputs):
             "account_equity": _out(equity, 2),
             "risk_pct": _out(risk_pct, 4),
             "risk_budget": _out(risk_budget, 2),
-            "fx_rate": _out(fx_rate, 6),
+            # Echoed at full precision: a small-unit currency rate has few leading digits at 6 places.
+            "fx_rate": _out(fx_rate, 12),
             "entry": _out(entry, 4),
             "stop": _out(stop, 4),
             "target": _out(target, 4) if target is not None else None,

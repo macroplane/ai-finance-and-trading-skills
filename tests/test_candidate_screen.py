@@ -85,10 +85,21 @@ class CandidateScreenTest(unittest.TestCase):
         self.assertEqual((ccc["ticker"], ccc["positioning"], ccc["forward_pe"]), ("CCC", 10.0, 10.0))
         self.assertEqual((bbb["forward_pe"], bbb["valuation_score"], ccc["valuation_score"]), (20.0, 0.0, 75.0))
         theme = result["themes"][0]
-        # raised 2 of 3, cut 1 of 3, gap 33.3; median 45.0 is at the underweight threshold
+        # raised 2 of 3, cut 1 of 3, gap 33.3. With one theme the median (45.0) is relative to the theme
+        # itself, so breadth alone decides: the 33.3 gap clears the 20 threshold.
         self.assertEqual((theme["raised_pct"], theme["cut_pct"], theme["median_positioning"]), (66.7, 33.3, 45.0))
-        self.assertEqual(theme["stance"], "Underweight")
-        self.assertEqual(result["long_candidates"], [])
+        self.assertEqual(theme["stance"], "Overweight")
+        self.assertEqual([c["ticker"] for c in result["long_candidates"]], ["AAA", "BBB"])
+        self.assertEqual(result["weak_candidates"], [])
+
+        # The same three beside a second theme: the median counts again, and 45.0 is at the underweight threshold.
+        data["companies"].append(company("ZZZ", 1.0, 20, themes=["Other"], eps_rev_prior_60d_pct=2.0,
+                                         analysts_up=3, analysts_down=3, eps_growth_next_y_pct=20))
+        themes = {t["theme"]: t for t in candidate_screen.screen(data)["themes"]}
+        self.assertEqual(themes["Other"]["stance"], "Not rated")
+        self.assertLessEqual(themes["Theme"]["median_positioning"], 45.0)
+        self.assertEqual((themes["Theme"]["stance"], themes["Theme"]["reason"]),
+                         ("Underweight", "median score is at or below the underweight threshold"))
 
     def test_exclusions_and_flags(self):
         data = {
@@ -128,21 +139,96 @@ class CandidateScreenTest(unittest.TestCase):
 
     def test_stance_rules(self):
         def theme(revisions, **stance):
-            data = {"stance": stance, "companies": [company(f"T{i}", r, 10) for i, r in enumerate(revisions)]}
-            return candidate_screen.screen(data)["themes"][0]
+            # A one-company second theme at the median revision keeps the universe multi-theme, so the
+            # median score counts, and leaves the first theme's median percentile at 50.
+            middle = sorted(revisions)[len(revisions) // 2]
+            companies = [company(f"T{i}", r, 10) for i, r in enumerate(revisions)]
+            companies.append(company("OTHER", middle, 10, themes=["Other"]))
+            themes = candidate_screen.screen({"stance": stance, "companies": companies})["themes"]
+            return next(t for t in themes if t["theme"] == "Theme")
         self.assertEqual(theme([1, 2, 3, 4])["stance"], "Not rated")
-        self.assertEqual(theme([1, 2, 3, 4, 5])["stance"], "Neutral")
+        neutral = theme([1, 2, 3, 4, 5])
+        self.assertEqual((neutral["median_positioning"], neutral["stance"]), (50.0, "Neutral"))
         self.assertEqual(theme([1, 2, 3, 4, 5], overweight_min_score=50, underweight_max_score=40)["stance"], "Overweight")
         cuts = theme([-1, -2, 3, 4, 0], underweight_max_score=10, overweight_min_score=90)
         self.assertEqual((cuts["stance"], cuts["reason"]), ("Underweight", "cuts match or outnumber raises"))
         flat = theme([0, 0, 0, 0, 0], underweight_max_score=10, overweight_min_score=90)
         self.assertEqual(flat["stance"], "Neutral")
 
+    def test_single_theme_stance_rests_on_breadth(self):
+        def screen(revisions, **stance):
+            return candidate_screen.screen(
+                {"stance": stance, "shortlist_size": 2,
+                 "companies": [company(f"T{i}", r, 10) for i, r in enumerate(revisions)]})
+        # Median is 50 by construction and below the 55 threshold, but four of six raised and one cut: gap 50.
+        result = screen([9, 4, 1, 0, 2, -3])
+        theme = result["themes"][0]
+        self.assertEqual((theme["median_positioning"], theme["raised_pct"], theme["cut_pct"]), (50.0, 66.7, 16.7))
+        self.assertEqual(theme["stance"], "Overweight")
+        self.assertIn("median score is not used with one theme", theme["reason"])
+        self.assertEqual([c["ticker"] for c in result["long_candidates"]], ["T0", "T1"])
+        # The theme is Overweight, so its one cut is not a weak candidate.
+        self.assertEqual(result["weak_candidates"], [])
+        self.assertTrue(any("one theme covers the whole universe" in w for w in result["warnings"]))
+        self.assertFalse(any("no long candidates" in w for w in result["warnings"]))
+
+        # A gap under the threshold is Neutral whatever the score thresholds say.
+        thin = screen([1, 0, 0, 0, 0, 0], overweight_min_score=10, underweight_max_score=5)
+        self.assertEqual(thin["themes"][0]["stance"], "Neutral")
+        self.assertEqual(thin["long_candidates"], [])
+        # Cuts matching raises is Underweight, and the cuts are the weak candidates.
+        weak = screen([2, 1, 0, -1, -4, 0])
+        self.assertEqual(weak["themes"][0]["stance"], "Underweight")
+        self.assertEqual([c["ticker"] for c in weak["weak_candidates"]], ["T4", "T3"])
+        # Still needs the minimum number of scored members.
+        self.assertEqual(screen([1, 2, 3, 4])["themes"][0]["stance"], "Not rated")
+
+        # The worked example has three themes and no such warning.
+        warnings = candidate_screen.screen(self.universe)["warnings"]
+        self.assertFalse(any("one theme covers" in w for w in warnings))
+
     def test_no_overweight_theme_gives_no_long_candidates(self):
         data = {"companies": [company(f"T{i}", r, 10) for i, r in enumerate([-3, -2, -1, 1, 2])]}
         result = candidate_screen.screen(data)
         self.assertEqual(result["long_candidates"], [])
         self.assertIn("no long candidates: no theme is Overweight under the stated rule", result["warnings"])
+
+    def test_accepts_get_consensus_field_names(self):
+        own = [
+            {"ticker": "AAA", "themes": ["One"], "analysts": 20, "analysts_up": 8, "analysts_down": 2,
+             "eps_rev_30d_pct": 10.0, "eps_rev_prior_60d_pct": 10.0, "revenue_growth_next_y_pct": 30.0,
+             "eps_growth_next_y_pct": 40.0, "eps_this_y": 2.0, "eps_next_y": 2.8, "price": 56.0,
+             "price_currency": "USD", "eps_currency": "USD"},
+            {"ticker": "BBB", "themes": ["Two"], "analysts": 9, "eps_rev_30d_pct": -5.0,
+             "revenue_growth_next_y_pct": 4.0, "price": 10.0, "eps_next_y": 1.0,
+             "price_currency": "KRW", "eps_currency": "USD"},
+        ]
+        tool = [
+            # (1 + 0.21) / (1 + 0.10) - 1 = 10.0% over the earlier 60 days.
+            {"ticker": "AAA", "themes": ["One"], "analyst_count": 20, "eps_revisions_up_30d": 8,
+             "eps_revisions_down_30d": 2, "eps_rev_30d_pct": 10.0, "eps_rev_90d_pct": 21.0,
+             "rev_growth_next_y_pct": 30.0, "eps_growth_next_y_pct": 40.0, "eps_est_current_y": 2.0,
+             "eps_est_next_y": 2.8, "price": 56.0, "currency": "USD", "financial_currency": "USD",
+             "forward_pe": 99.0, "fetched_at": "2026-01-05T00:00:00Z"},
+            {"ticker": "BBB", "themes": ["Two"], "analyst_count": 9, "eps_rev_30d_pct": -5.0,
+             "rev_growth_next_y_pct": 4.0, "price": 10.0, "eps_est_next_y": 1.0,
+             "currency": "KRW", "financial_currency": "USD"},
+        ]
+        from_own = candidate_screen.screen({"companies": own})
+        from_tool = candidate_screen.screen({"companies": tool})
+        self.assertEqual(from_tool["ranked"], from_own["ranked"])
+        aaa, bbb = from_tool["ranked"]
+        # The script computes its own multiple (56 / 2.8) and ignores the tool's forward_pe.
+        self.assertEqual(aaa["forward_pe"], 20.0)
+        self.assertEqual(bbb["flags"], ["no forward P/E: price in KRW, estimate in USD"])
+        # The script's own name wins over the tool's.
+        tool[1]["analysts"] = 3
+        self.assertEqual(candidate_screen.screen({"companies": tool})["excluded"],
+                         [{"ticker": "BBB", "reason": "fewer than 5 analysts"}])
+        # A 30-day revision of -100% or worse leaves no base to derive the earlier 60 days from.
+        wiped = {"ticker": "CCC", "themes": ["One"], "analyst_count": 9, "eps_rev_30d_pct": -100.0, "eps_rev_90d_pct": -100.0}
+        prepared = candidate_screen._prepare(wiped, 0, 5)
+        self.assertIsNone(prepared["eps_rev_prior_60d_pct"])
 
     def test_invalid_input(self):
         good = {"companies": [company("A", 1.0, 5)]}

@@ -360,6 +360,76 @@ If two consecutive quarters show unit declines in Europe, revisit the view.
         self.assertEqual(res["findings"], [], msg=json.dumps(res["findings"], indent=2))
         self.assertEqual(res["counts"], {"error": 0, "warning": 0, "info": 0})
 
+    def test_checklist_tables_contract_terms_and_captions(self):
+        clean = """\
+# Diligence Memo
+Date: 15 March 2026
+
+## Summary
+The memo covers 51 checklist items [ledger](https://example.test/ledger).
+
+## Due Diligence Findings
+The supplier pays a guaranteed margin to its packaging partner and takes a guaranteed minimum volume under Note 29 [6-K](https://example.test/6k).
+
+**Table 1: Checklist coverage, 78.43% of 51 items verified**
+
+| Area | Items | Verified | Coverage % |
+| --- | --- | --- | --- |
+| Financial | 20 | 18 | 90.00% |
+| Legal | 31 | 22 | 70.97% |
+| Total | 51 | 40 | 78.43% |
+
+Source: diligence ledger, 2026-03-14.
+
+## Valuation
+Table 2: Scenario weights, base case 70%
+| Scenario | Probability | Value |
+| --- | --- | --- |
+| Bear | 30% | 30 |
+| Base | 70% | 70 |
+| Total | 100% | 100 |
+Source: author scenarios, 2026-03-14.
+
+## Risks
+Customer concentration is the main risk.
+
+## What Would Change the View
+A second consecutive quarterly decline in verified items.
+
+## Sources
+- Diligence ledger. Not investment advice.
+"""
+        res = RL.lint_report(clean)
+        self.assertEqual(res["findings"], [], msg=json.dumps(res["findings"], indent=2))
+
+        def rules(md):
+            return sorted({f["rule_id"] for f in RL.lint_report(md)["findings"]})
+
+        # A share-of-total column is still summed, and a wrong total still fails.
+        broken = clean.replace("| Total | 51 | 40 | 78.43% |", "| Total | 51 | 45 | 78.43% |")
+        self.assertEqual(rules(broken), ["table_arithmetic"])
+        # A promise about returns is still an error.
+        self.assertEqual(rules(clean.replace("guaranteed margin to its", "guaranteed return to its")), ["promissory_language"])
+        self.assertEqual(rules(clean.replace("guaranteed minimum volume", "guaranteed profit")), ["promissory_language"])
+        # A caption is covered only by a sourced table directly below it.
+        self.assertEqual(rules(clean.replace("Source: diligence ledger, 2026-03-14.\n", "")), ["unsourced_figures"])
+        unsourced = RL.lint_report(clean.replace("Source: diligence ledger, 2026-03-14.\n", ""))["findings"]
+        self.assertEqual(len(unsourced), 2)  # the caption and the table
+        # Ordinary prose with a figure above a sourced table is not a caption.
+        prose = clean.replace("**Table 1: Checklist coverage, 78.43% of 51 items verified**",
+                              "Coverage rose to 78% across 51 items after the second pass.")
+        self.assertEqual(rules(prose), ["unsourced_figures"])
+        # A bold caption two blank lines away, or with other prose in between, is not covered.
+        far = clean.replace("**Table 1: Checklist coverage, 78.43% of 51 items verified**\n",
+                            "**Table 1: Checklist coverage, 78.43% of 51 items verified**\n\nSee below.\n")
+        self.assertEqual(rules(far), ["unsourced_figures"])
+
+        # Headings used by a basket or event report satisfy the evidence section.
+        for heading in ("Performance Drivers", "Diagnosis", "Return Attribution", "Event Study"):
+            with self.subTest(heading=heading):
+                self.assertEqual(rules(clean.replace("## Due Diligence Findings", f"## {heading}")), [])
+        self.assertEqual(rules(clean.replace("## Due Diligence Findings", "## Company Background")), ["required_sections"])
+
     def test_custom_config_file_and_disabled_rules(self):
         md = """\
 # Short Trade Memo

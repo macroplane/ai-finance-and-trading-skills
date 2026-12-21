@@ -58,7 +58,14 @@ MARKET_SOURCES = {
 }
 STATIC_SOURCES = {"manual_table"}
 TICKER_SOURCES = {"company_financials", "valuation_history", "consensus", "sec_filing_events"}
-BASKET_SOURCES = {"basket_comps", "supply_chain_risk", "leading_indicators"}
+# Sources that read basket_id, or the report's source basket when it is empty.
+# leading_indicators does so for every indicator except hyperscaler_capex,
+# which is one market-wide series.
+BASKET_SOURCES = {"basket_comps", "supply_chain_risk", "sec_filing_events"}
+BASKET_INDICATORS = {"taiwan_monthly", "institutional_flows"}
+MARKET_WIDE_INDICATOR = "hyperscaler_capex"
+RANGE_SOURCES = {"company_financials", "valuation_history", "supply_chain_risk"}
+TABLE_ONLY_SOURCES = {"macro_series"}
 # Metric keys each source accepted when this script was written. The server is
 # the authority, so an unknown key is a warning here, not an error.
 SOURCE_METRICS = {
@@ -78,7 +85,11 @@ SOURCE_METRICS = {
     "basket_comps": {
         "ttm_pe", "ann_q_pe", "ev_to_ebitda", "ev_to_ebit", "ev_to_sales",
         "fcf_yield_pct", "gross_margin_pct", "operating_margin_pct",
-        "revenue_yoy_pct", "roic_pct", "net_debt_to_ebitda",
+        "revenue_yoy_pct", "roic_pct", "net_debt_to_ebitda", "drawdown_1y_pct",
+    },
+    "macro_series": {
+        "dgs3mo", "dgs2", "dgs10", "t10y2y", "sofr", "fedfunds", "unrate",
+        "cpiaucsl", "dtwexbgs", "dcoilwtico", "gacdfsa066msfrbphi",
     },
 }
 PORTFOLIO_SOURCES = {
@@ -217,12 +228,36 @@ def check(document, audience="owner"):
             metrics = source.get("metrics") or []
             if len(tickers) > MAX_TICKERS:
                 _finding(findings, "error", "data-source-tickers", section_id, f"more than {MAX_TICKERS} tickers")
-            if tickers and source_type in BASKET_SOURCES:
+            indicator = str(source.get("indicator") or "").strip().lower()
+            market_wide = source_type == "leading_indicators" and indicator in ("", MARKET_WIDE_INDICATOR)
+            reads_basket = source_type in BASKET_SOURCES or (
+                source_type == "leading_indicators" and indicator in BASKET_INDICATORS)
+            if tickers and source_type in MARKET_SOURCES and source_type not in TICKER_SOURCES:
+                if market_wide:
+                    _finding(findings, "warning", "tickers-ignored", section_id,
+                             f"leading_indicators with indicator {MARKET_WIDE_INDICATOR} ignores tickers; "
+                             "it is one market-wide series")
+                elif reads_basket:
+                    _finding(findings, "warning", "tickers-ignored", section_id,
+                             f"{source_type} ignores tickers; it covers every company in basket_id "
+                             "or in the report's source basket")
+                else:
+                    _finding(findings, "warning", "tickers-ignored", section_id, f"{source_type} ignores tickers")
+            if source.get("basket_id") and source_type in MARKET_SOURCES and not reads_basket:
+                detail = (f"leading_indicators with indicator {MARKET_WIDE_INDICATOR} ignores basket_id; "
+                          "it is one market-wide series, the same for every basket"
+                          if market_wide else f"{source_type} ignores basket_id")
+                _finding(findings, "warning", "basket-ignored", section_id, detail)
+            if source.get("range") and source_type in MARKET_SOURCES and source_type not in RANGE_SOURCES:
+                detail = ("macro_series ignores range; each row is the latest observation of a series and its change"
+                          if source_type == "macro_series" else f"{source_type} ignores range")
+                _finding(findings, "warning", "range-ignored", section_id, detail)
+            if source_type in TABLE_ONLY_SOURCES and kind != "table":
+                _finding(findings, "error", "data-source-kind", section_id,
+                         f"{source_type} renders only as a table, not {kind}")
+            if source_type == "valuation_history" and len(tickers) > 1:
                 _finding(findings, "warning", "tickers-ignored", section_id,
-                         f"{source_type} ignores tickers; it covers every company in basket_id "
-                         "or in the report's source basket")
-            elif tickers and source_type in MARKET_SOURCES and source_type not in TICKER_SOURCES:
-                _finding(findings, "warning", "tickers-ignored", section_id, f"{source_type} ignores tickers")
+                         f"valuation_history charts one company; only the first ticker ({tickers[0]}) is used")
             if len(metrics) > MAX_METRICS:
                 _finding(findings, "error", "data-source-metrics", section_id, f"more than {MAX_METRICS} metrics")
             known = SOURCE_METRICS.get(source_type)
