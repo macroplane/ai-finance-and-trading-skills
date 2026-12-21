@@ -15,6 +15,10 @@ Definitions (they mirror the Macroplane Trade Tracker):
   `ref` is `exit_price` once closed, otherwise `metrics.last_price`.
 * A hit is a closed idea with P&L strictly above zero. Losing and expired
   ideas stay in the denominator.
+* An idea with `shared: true` belongs to another member. Mixed with other
+  ideas it is counted and left out, as Macroplane leaves it out of `summary`.
+  A list holding only shared ideas (`scope: shared`) is audited as that
+  member's record.
 * The hit-rate interval is the Wilson score interval (Wilson, 1927) at 95%.
 * Payoff ratio is average win / |average loss|. Profit factor is the sum of
   wins / |sum of losses|. Planned reward-to-risk uses entry, target and stop:
@@ -148,13 +152,18 @@ def audit(payload):
         raise InputError("expected a list of ideas or an object with items")
 
     closed, opened, mismatches, plans = [], [], [], []
-    locked = unpriced = 0
+    locked = unpriced = shared = 0
+    readable = [i for i in items if isinstance(i, dict) and not i.get("locked")]
+    shared_only = bool(readable) and all(i.get("shared") for i in readable)
     for index, idea in enumerate(items):
         if not isinstance(idea, dict):
             raise InputError(f"idea {index + 1}: must be an object")
         label = str(idea.get("id") or idea.get("title") or f"idea {index + 1}")
         if idea.get("locked"):
             locked += 1
+            continue
+        if idea.get("shared") and not shared_only:
+            shared += 1
             continue
         status = idea.get("status")
         if status not in ("open", "closed"):
@@ -175,7 +184,7 @@ def audit(payload):
             plans.append({"idea": label, "reward_to_risk": _r(ratio), "break_even_hit_rate_pct": _r(100 / (1 + ratio))})
 
     result = {"closed": None, "open": None, "planned_reward_to_risk": plans, "pnl_mismatches": mismatches,
-              "excluded": {"locked": locked, "open_without_price": unpriced}, "warnings": []}
+              "excluded": {"locked": locked, "shared": shared, "open_without_price": unpriced}, "warnings": []}
 
     if closed:
         pnls = [r["pnl"] for r in closed]
@@ -212,6 +221,10 @@ def audit(payload):
         marks = [r["pnl"] for r in opened]
         result["open"] = {"count": len(marks), "avg_mark_pnl_pct": _r(mean(marks)), "median_mark_pnl_pct": _r(median(marks))}
         result["warnings"].append("open marks are unrealised and move with the next close: report them apart from the closed record")
+    if shared:
+        result["warnings"].append(f"ideas shared by other members: {shared}. They are another member's record and are outside every figure: audit them alone with scope shared")
+    if shared_only:
+        result["warnings"].append("every idea here was shared by another member: this is their record, not the caller's")
     if locked:
         result["warnings"].append(f"locked ideas: {locked}. Their prices are withheld and they are outside every figure")
     if mismatches:
