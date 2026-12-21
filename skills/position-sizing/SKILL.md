@@ -52,7 +52,7 @@ The script computes risk per share `|entry - stop|` plus round-trip costs, conve
 
 ## With Macroplane
 
-With Macroplane connected at `https://macroplane.com/mcp`, use `get_company` to confirm the listing exchange, quote currency and share class before setting `entry`, `stop`, `target` and `fx_rate`. Use `get_portfolio_holdings` and `get_portfolio_risk` to read the account base currency, open positions and risk exposures, then convert those into account-currency `existing_positions` risk amounts instead of copying weights. Use `get_company_news` for earnings and corporate-event dates that could gap through the stop. Keep stop levels, win probability, payoff ratio and cost assumptions as the user's inputs, and if the MCP connection is unavailable rely on a broker statement or export while labelling missing data.
+With Macroplane connected at `https://macroplane.com/mcp`, use `get_company` to confirm the listing exchange, quote currency (`last_price_currency`, which reports a minor unit such as `GBp` as such) and share class before setting `entry`, `stop`, `target` and `fx_rate`. Use `get_portfolio_holdings` and `get_portfolio_risk` to read the account base currency, open positions and risk exposures, then convert those into account-currency `existing_positions` risk amounts instead of copying weights. Use `get_company_news` for earnings and corporate-event dates that could gap through the stop. Keep stop levels, win probability, payoff ratio and cost assumptions as the user's inputs, and if the MCP connection is unavailable rely on a broker statement or export while labelling missing data.
 
 ## Related skills
 

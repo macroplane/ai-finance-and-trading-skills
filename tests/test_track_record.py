@@ -39,11 +39,78 @@ class TrackRecordTest(unittest.TestCase):
         self.assertEqual(
             result["planned_reward_to_risk"],
             [
-                {"idea": "tri_example_1", "reward_to_risk": 2.0, "break_even_hit_rate_pct": 33.33},
-                {"idea": "tri_example_3", "reward_to_risk": 1.5, "break_even_hit_rate_pct": 40.0},
-                {"idea": "tri_example_5", "reward_to_risk": 3.0, "break_even_hit_rate_pct": 25.0},
+                {"idea": "tri_example_1", "levels": "price", "reward_to_risk": 2.0, "break_even_hit_rate_pct": 33.33},
+                {"idea": "tri_example_3", "levels": "price", "reward_to_risk": 1.5, "break_even_hit_rate_pct": 40.0},
+                {"idea": "tri_example_5", "levels": "price", "reward_to_risk": 3.0, "break_even_hit_rate_pct": 25.0},
+                {"idea": "tri_example_6", "levels": "spread", "reward_to_risk": 2.5, "break_even_hit_rate_pct": 28.57},
             ],
         )
+
+    def test_saved_list_response_has_the_compact_row_shape(self):
+        # list_trade_ideas returns compact rows: no rationale, no timeline, and each leg reduced to its ticker.
+        self.assertEqual(set(self.payload), {"items", "summary", "restricted", "restricted_reason", "locked_count"})
+        for item in self.payload["items"]:
+            with self.subTest(idea=item["id"]):
+                self.assertEqual(set(item) & {"rationale", "updates", "price_series", "thesis_context", "created_at"}, set())
+                self.assertEqual(item["instrument"], {"ticker": item["instrument"]["ticker"]})
+                self.assertEqual(set(item.get("pair", {"ticker": ""})), {"ticker"})
+        summary = self.payload["summary"]
+        record = track_record.audit(self.payload)
+        self.assertEqual((summary["closed_count"], summary["hit_rate_pct"], summary["avg_realised_pnl_pct"]),
+                         (record["closed"]["count"], record["closed"]["hit_rate_pct"], record["closed"]["avg_pnl_pct"]))
+        self.assertEqual((summary["open_count"], summary["open_avg_pnl_pct"]),
+                         (record["open"]["count"], record["open"]["avg_mark_pnl_pct"]))
+        self.assertEqual(self.payload["locked_count"], record["excluded"]["locked"])
+
+    def test_compact_pair_row_is_a_pair_even_without_leg_prices(self):
+        row = {"id": "tri_example_8", "global": False, "title": "Long A / short B", "direction": "long",
+               "instrument": {"ticker": "AAAA"}, "pair": {"ticker": "BBBB"}, "entry_date": "2026-01-05",
+               "entry_price": 100, "currency": "USD", "target_price": 130, "stop_price": 90, "status": "closed",
+               "close_reason": "manual", "exit_date": "2026-01-25", "exit_price": 110, "metrics": {"pnl_pct": 6}}
+        result = track_record.audit({"items": [row]})
+        # Without the pair leg's prices the primary-leg return (+10) is not the pair P&L: the reported figure stands.
+        self.assertEqual(result["closed"]["avg_pnl_pct"], 6.0)
+        self.assertEqual(result["closed"]["by_kind"], {"pair": {"count": 1, "hit_rate_pct": 100.0, "avg_pnl_pct": 6.0}})
+        # Price levels on a pair sit on the primary leg alone, so they are not the pair's plan.
+        self.assertEqual(result["planned_reward_to_risk"], [])
+
+    def test_pair_plan_uses_the_spread_target_and_stop(self):
+        pair = {"direction": "short", "status": "open", "entry_price": 200, "pair_entry_price": 30,
+                "pair": {"ticker": "ELMF"}, "spread_target_pct": 25, "spread_stop_pct": -10,
+                "metrics": {"last_price": 190, "pair_last_price": 31.5}}
+        self.assertEqual(track_record.planned_levels(pair), (2.5, "spread"))
+        self.assertAlmostEqual(track_record.planned_reward_to_risk(dict(pair, spread_target_pct=24, spread_stop_pct=-16)), 1.5)
+        plan = track_record.audit([dict(pair, id="tri_example_6")])["planned_reward_to_risk"]
+        # 25 / |-10| = 2.5 and 1 / (1 + 2.5) = 28.57%.
+        self.assertEqual(plan, [{"idea": "tri_example_6", "levels": "spread", "reward_to_risk": 2.5, "break_even_hit_rate_pct": 28.57}])
+
+    def test_pair_without_both_usable_spread_levels_has_no_plan(self):
+        pair = {"direction": "long", "status": "open", "entry_price": 100, "pair_entry_price": 50,
+                "metrics": {"last_price": 110, "pair_last_price": 48}}
+        cases = {
+            "no spread levels": {},
+            "target only": {"spread_target_pct": 25},
+            "stop only": {"spread_stop_pct": -15},
+            "price levels are not spread levels": {"target_price": 130, "stop_price": 90},
+            "positive stop": {"spread_target_pct": 25, "spread_stop_pct": 15},
+            "zero stop": {"spread_target_pct": 25, "spread_stop_pct": 0},
+            "negative target": {"spread_target_pct": -5, "spread_stop_pct": -15},
+            "zero target": {"spread_target_pct": 0, "spread_stop_pct": -15},
+        }
+        for name, levels in cases.items():
+            with self.subTest(case=name):
+                idea = dict(pair, **levels)
+                self.assertIsNone(track_record.planned_reward_to_risk(idea))
+                result = track_record.audit([idea])
+                self.assertEqual(result["planned_reward_to_risk"], [])
+                self.assertEqual(result["open"]["avg_mark_pnl_pct"], 14.0)
+
+    def test_single_leg_idea_ignores_spread_levels_and_wrong_side_price_levels(self):
+        long_idea = {"direction": "long", "status": "open", "entry_price": 50, "target_price": 60, "stop_price": 45,
+                     "spread_target_pct": 25, "spread_stop_pct": -5, "metrics": {"last_price": 52}}
+        self.assertEqual(track_record.planned_levels(long_idea), (2.0, "price"))
+        self.assertEqual(track_record.planned_levels(dict(long_idea, stop_price=55)), (None, None))
+        self.assertEqual(track_record.planned_levels(dict(long_idea, target_price=None)), (None, None))
 
     def test_example_document_quotes_the_real_output(self):
         output = subprocess.run(
@@ -120,6 +187,9 @@ class TrackRecordTest(unittest.TestCase):
             "exit_price must be a finite number": [{"direction": "long", "status": "closed", "entry_price": 5, "exit_price": "6"}],
             "closed idea needs exit prices or metrics.pnl_pct": [{"direction": "long", "status": "closed", "entry_price": 5}],
             "exit_date is before entry_date": [closed(1, entry_date="2026-02-01", exit_date="2026-01-01")],
+            "spread_stop_pct must be a finite number": [closed(1, pair={"ticker": "BBBB"}, spread_target_pct=25, spread_stop_pct="-15")],
+            "spread_target_pct must be a finite number": [closed(1, pair={"ticker": "BBBB"}, spread_target_pct=float("inf"), spread_stop_pct=-15)],
+            "target_price must be a finite number": [closed(1, entry_price=50, target_price="60", stop_price=45)],
             "expected a list of ideas": {"ideas": []},
         }
         for message, payload in cases.items():

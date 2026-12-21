@@ -3,8 +3,11 @@
 
 Reads the JSON returned by Macroplane `list_trade_ideas` (an object with
 `items`, or a bare list of ideas) and reports what the record does and does not
-support. Works on any list with the same fields, so a hand-kept journal can be
-checked the same way.
+support. The list returns compact rows: prices, levels, status, dates and
+`metrics`, with each leg as `instrument: {ticker}` and `pair: {ticker}`. Those
+are the only fields read here, so a saved list response is the whole input and
+`get_trade_idea` is not needed. Works on any list with the same fields, so a
+hand-kept journal can be checked the same way.
 
 Definitions (they mirror the Macroplane Trade Tracker):
 
@@ -21,9 +24,17 @@ Definitions (they mirror the Macroplane Trade Tracker):
   member's record.
 * The hit-rate interval is the Wilson score interval (Wilson, 1927) at 95%.
 * Payoff ratio is average win / |average loss|. Profit factor is the sum of
-  wins / |sum of losses|. Planned reward-to-risk uses entry, target and stop:
+  wins / |sum of losses|.
+* Planned reward-to-risk for a single-leg idea uses entry, target and stop:
   long (target - entry) / (entry - stop), short (entry - target) / (stop - entry).
-  The break-even hit rate for that plan is 1 / (1 + reward-to-risk).
+  For a pair it uses the spread levels, which are levels on the pair P&L in
+  percentage points: `spread_target_pct` (above zero) / |`spread_stop_pct`|
+  (below zero). `target_price` and `stop_price` on a pair are price levels on
+  the primary leg alone and are not used. The break-even hit rate for a plan is
+  1 / (1 + reward-to-risk). Each plan row names its basis in `levels`: `price`
+  or `spread`. An idea without both levels of its kind, or with a level on the
+  wrong side (a spread stop at or above zero, a spread target at or below
+  zero), gets no plan row.
 
 Dividends, costs, financing and FX are outside these figures.
 """
@@ -73,7 +84,7 @@ def idea_pnl(idea, label="idea"):
     ref = _price(idea, "exit_price", label) if closed else _price(idea, "last_price", label, "metrics")
     pair_entry = _price(idea, "pair_entry_price", label)
     pair_ref = _price(idea, "pair_exit_price", label) if closed else _price(idea, "pair_last_price", label, "metrics")
-    is_pair = pair_entry is not None or bool(idea.get("pair") or idea.get("pair_company_id"))
+    is_pair = _is_pair(idea)
     reported = (idea.get("metrics") or {}).get("pnl_pct")
     if reported is not None:
         reported = _number(reported, "metrics.pnl_pct", label)
@@ -93,18 +104,41 @@ def idea_pnl(idea, label="idea"):
     return None, None, None
 
 
-def planned_reward_to_risk(idea):
-    """Reward-to-risk at entry for a single-leg idea with both levels, else None."""
-    entry, target, stop = idea.get("entry_price"), idea.get("target_price"), idea.get("stop_price")
-    if None in (entry, target, stop) or idea.get("pair_entry_price") is not None:
-        return None
+def _is_pair(idea):
+    return idea.get("pair_entry_price") is not None or bool(idea.get("pair") or idea.get("pair_company_id"))
+
+
+def _level(idea, field, label):
+    value = idea.get(field)
+    return None if value is None else _number(value, field, label)
+
+
+def planned_levels(idea, label="idea"):
+    """Return (reward_to_risk, basis) at entry, or (None, None) without a usable plan.
+
+    A single-leg idea uses its price levels (basis 'price'). A pair uses its
+    spread levels, in points of pair P&L (basis 'spread').
+    """
+    if _is_pair(idea):
+        target, stop = _level(idea, "spread_target_pct", label), _level(idea, "spread_stop_pct", label)
+        if target is None or stop is None or target <= 0 or stop >= 0:
+            return None, None
+        return target / -stop, "spread"
+    entry, target, stop = (_level(idea, f, label) for f in ("entry_price", "target_price", "stop_price"))
+    if None in (entry, target, stop):
+        return None, None
     if idea.get("direction") == "long":
         reward, risk = target - entry, entry - stop
     else:
         reward, risk = entry - target, stop - entry
     if reward <= 0 or risk <= 0:
-        return None
-    return reward / risk
+        return None, None
+    return reward / risk, "price"
+
+
+def planned_reward_to_risk(idea, label="idea"):
+    """Reward-to-risk at entry: price levels on a single leg, spread levels on a pair, else None."""
+    return planned_levels(idea, label)[0]
 
 
 def wilson_interval(wins, total, z=Z95):
@@ -131,9 +165,7 @@ def _days(idea, label):
 
 
 def _kind(idea):
-    if idea.get("pair_entry_price") is not None or idea.get("pair") or idea.get("pair_company_id"):
-        return "pair"
-    return idea["direction"]
+    return "pair" if _is_pair(idea) else idea["direction"]
 
 
 def _r(value, digits=2):
@@ -179,9 +211,10 @@ def audit(payload):
         row = {"label": label, "pnl": pnl, "days": _days(idea, label), "kind": _kind(idea),
                "reason": idea.get("close_reason") or "unspecified"}
         (closed if status == "closed" else opened).append(row)
-        ratio = planned_reward_to_risk(idea)
+        ratio, basis = planned_levels(idea, label)
         if ratio is not None:
-            plans.append({"idea": label, "reward_to_risk": _r(ratio), "break_even_hit_rate_pct": _r(100 / (1 + ratio))})
+            plans.append({"idea": label, "levels": basis, "reward_to_risk": _r(ratio),
+                          "break_even_hit_rate_pct": _r(100 / (1 + ratio))})
 
     result = {"closed": None, "open": None, "planned_reward_to_risk": plans, "pnl_mismatches": mismatches,
               "excluded": {"locked": locked, "shared": shared, "open_without_price": unpriced}, "warnings": []}
