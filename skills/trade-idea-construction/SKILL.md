@@ -61,7 +61,7 @@ JSON
 
 ## With Macroplane
 
-When authenticated to Macroplane MCP at `https://macroplane.com/mcp`, use `get_company` for listing currency, exchange and latest price, `get_consensus_history` to establish what consensus already prices in, `get_basket` or `get_thesis` to link the idea to the underlying research view, and `list_trade_ideas` to check overlap with open ideas on the same theme. Record or update the finalized idea only when explicitly asked, following `macroplane-trade-ideas`.
+When authenticated to Macroplane MCP at `https://macroplane.com/mcp`, use `get_company` for listing currency, exchange and latest price, `get_price_history` for the stored daily closes and their annualised volatility, `get_consensus_history` to establish what consensus already prices in, `get_basket` or `get_thesis` to link the idea to the underlying research view, and `list_trade_ideas` to check overlap with open ideas on the same theme. `get_price_history` reports `annualized_volatility_pct` in percent, so divide by 100 for `annual_volatility`, or pass its `closes` values as `closes` after checking the range for splits. Never pass both. A Macroplane idea is entered and marked on the stored daily close, which can differ from the latest price `get_company` shows during a session, so set levels against the last close in `get_price_history` and state its date. Record or update the finalized idea only when explicitly asked, following `macroplane-trade-ideas`.
 
 ## Related skills
 

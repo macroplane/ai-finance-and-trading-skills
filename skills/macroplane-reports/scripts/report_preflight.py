@@ -13,7 +13,12 @@ Structural limits mirror the server's validation at the time of writing:
   a market ``data_source``), each within 8 seconds and all within 30 seconds;
   portfolio data sources are resolved separately, at most 32 per refresh
 - a ``query_recipe`` is at most 32 KiB
-- data sources accept at most 25 tickers and 20 metrics
+- data sources accept at most 25 tickers and 20 metrics, and each source type
+  accepts a fixed set of metric keys
+- only ``company_financials``, ``valuation_history``, ``consensus`` and
+  ``sec_filing_events`` read ``tickers``; the basket sources cover every
+  company in ``basket_id`` or in the report's source basket
+- a live section may be saved without a ``spec``; the first refresh fills it
 
 The server remains the authority: a document that passes here can still be
 rejected, and a real refresh is the only proof that every section runs.
@@ -21,7 +26,10 @@ rejected, and a real refresh is the only proof that every section runs.
 Content checks are editorial, not server rules: figures in prose with no
 citation handle or link, relative dates, a missing closing section that states
 method and limits, and private portfolio sections in a report meant for
-readers other than the owner.
+readers other than the owner. The figure check follows ``report_lint.py`` in
+``research-report-writing``: a table is sourced by a ``Source:`` line directly
+below it, with or without a blank line between, and a section whose title
+names sources or references is where the sources are listed, so it is exempt.
 """
 
 from __future__ import annotations
@@ -49,6 +57,30 @@ MARKET_SOURCES = {
     "sec_filing_events",
 }
 STATIC_SOURCES = {"manual_table"}
+TICKER_SOURCES = {"company_financials", "valuation_history", "consensus", "sec_filing_events"}
+BASKET_SOURCES = {"basket_comps", "supply_chain_risk", "leading_indicators"}
+# Metric keys each source accepted when this script was written. The server is
+# the authority, so an unknown key is a warning here, not an error.
+SOURCE_METRICS = {
+    "company_financials": {
+        "total_revenue", "cost_of_revenue", "gross_profit", "operating_income",
+        "income_before_tax", "net_income", "eps_diluted", "net_profit_margin",
+        "cash_from_operations", "total_assets", "current_assets",
+        "current_liabilities", "shares_outstanding",
+    },
+    "valuation_history": {"pe", "ps", "p/s"},
+    "consensus": {
+        "forward_pe", "trailing_pe", "ev_to_ebitda", "ev_to_revenue",
+        "eps_rev_30d_pct", "eps_rev_90d_pct", "target_mean_price",
+        "rev_growth_next_y", "eps_growth_next_y", "short_pct_float",
+        "analyst_count",
+    },
+    "basket_comps": {
+        "ttm_pe", "ann_q_pe", "ev_to_ebitda", "ev_to_ebit", "ev_to_sales",
+        "fcf_yield_pct", "gross_margin_pct", "operating_margin_pct",
+        "revenue_yoy_pct", "roic_pct", "net_debt_to_ebitda",
+    },
+}
 PORTFOLIO_SOURCES = {
     "portfolio_holdings", "portfolio_risk", "portfolio_factors",
     "portfolio_simulation", "portfolio_scenarios", "portfolio_forecasts",
@@ -64,7 +96,12 @@ FIGURE = re.compile(
     r"(?<![\w.])(?:[$€£¥]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:%|x\b|bps\b|bn\b|billion\b|million\b|mn\b|trillion\b))",
     re.IGNORECASE,
 )
-CITATION = re.compile(r"\[\[[fc]\d+\]\]|\]\(https?://|\[\^\w+\]|\bSource:", re.IGNORECASE)
+CITATION = re.compile(
+    r"\[\[[fc]\d+\]\]|\]\(https?://|\[\^\w+\]|\bSources?(?:[*_]{1,2})?\s*:", re.IGNORECASE,
+)
+SOURCE_LINE = re.compile(r"^\s*(?:[*_]{1,2})?sources?(?:[*_]{1,2})?\s*:", re.IGNORECASE)
+TABLE_SEPARATOR = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?\s*$", re.MULTILINE)
+SOURCES_TITLE = re.compile(r"\b(sources?|references?|citations?|bibliography)\b", re.IGNORECASE)
 RELATIVE_DATE = re.compile(
     r"\b(recently|currently|today|yesterday|last (?:week|month|quarter|year)|this (?:week|month|quarter|year)|next (?:week|month|quarter|year))\b",
     re.IGNORECASE,
@@ -176,10 +213,25 @@ def check(document, audience="owner"):
                 static_sections.append(section_id)
             else:
                 _finding(findings, "error", "data-source-type", section_id, f"unknown data_source type {source_type!r}")
-            if len(source.get("tickers") or []) > MAX_TICKERS:
+            tickers = source.get("tickers") or []
+            metrics = source.get("metrics") or []
+            if len(tickers) > MAX_TICKERS:
                 _finding(findings, "error", "data-source-tickers", section_id, f"more than {MAX_TICKERS} tickers")
-            if len(source.get("metrics") or []) > MAX_METRICS:
+            if tickers and source_type in BASKET_SOURCES:
+                _finding(findings, "warning", "tickers-ignored", section_id,
+                         f"{source_type} ignores tickers; it covers every company in basket_id "
+                         "or in the report's source basket")
+            elif tickers and source_type in MARKET_SOURCES and source_type not in TICKER_SOURCES:
+                _finding(findings, "warning", "tickers-ignored", section_id, f"{source_type} ignores tickers")
+            if len(metrics) > MAX_METRICS:
                 _finding(findings, "error", "data-source-metrics", section_id, f"more than {MAX_METRICS} metrics")
+            known = SOURCE_METRICS.get(source_type)
+            if known:
+                unknown = [m for m in metrics if not isinstance(m, str) or m.strip().lower() not in known]
+                if unknown:
+                    _finding(findings, "warning", "data-source-metric-unknown", section_id,
+                             f"{source_type} did not accept {', '.join(map(str, unknown))} when this check was written; "
+                             f"known metrics: {', '.join(sorted(known))}")
             if source.get("range") and source["range"] not in RANGES:
                 _finding(findings, "error", "data-source-range", section_id, f"range must be one of {sorted(RANGES)}")
             if source.get("periodicity") and source["periodicity"] not in PERIODICITIES:
@@ -191,9 +243,13 @@ def check(document, audience="owner"):
             static_sections.append(section_id)
 
         if kind in ("prose", "callout") and not recipe:
-            text = _markdown(section)
-            for number, block in enumerate(re.split(r"\n\s*\n", text), start=1):
-                if FIGURE.search(block) and not CITATION.search(block):
+            blocks = re.split(r"\n\s*\n", _markdown(section))
+            lists_sources = bool(SOURCES_TITLE.search(str(section.get("title") or "")))
+            for number, block in enumerate(blocks, start=1):
+                following = blocks[number] if number < len(blocks) else ""
+                sourced = bool(CITATION.search(block)) or (
+                    bool(TABLE_SEPARATOR.search(block)) and bool(SOURCE_LINE.match(following)))
+                if FIGURE.search(block) and not sourced and not lists_sources:
                     _finding(findings, "warning", "unsourced-figure", section_id,
                              f"paragraph {number} states a figure with no citation handle, link or source line")
                 match = RELATIVE_DATE.search(block)

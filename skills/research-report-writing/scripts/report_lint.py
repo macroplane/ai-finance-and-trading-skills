@@ -66,10 +66,17 @@ DEFAULT_NON_ADDITIVE_COLUMN_PATTERNS = [
     r"|ratio|ratios|avg|average|rate|roic|roe|roa|beta|cagr|irr|wacc|change)\b",
 ]
 
+# Matches "not investment advice" and the usual longer wordings ("does not constitute
+# investment advice", "should not be construed as financial advice").
+DEFAULT_DISCLAIMER_PATTERN = (
+    r"not\s+(?:constitute\s+|(?:to\s+)?be\s+(?:construed|taken|considered|relied\s+up?on)\s+as\s+"
+    r"|intended\s+(?:as|to\s+be)\s+)?(?:investment|financial)\s+advice"
+)
+
 DEFAULT_CONFIG = {
     "required_sections": DEFAULT_REQUIRED_SECTIONS, "relative_date_patterns": DEFAULT_RELATIVE_DATE_PATTERNS,
     "promissory_patterns": DEFAULT_PROMISSORY_PATTERNS, "extra_promissory_patterns": [],
-    "disclaimer_pattern": r"not\s+investment\s+advice", "table_tolerance_pct": 0.5,
+    "disclaimer_pattern": DEFAULT_DISCLAIMER_PATTERN, "table_tolerance_pct": 0.5,
     "table_tolerance_abs": 0.01, "non_additive_column_patterns": DEFAULT_NON_ADDITIVE_COLUMN_PATTERNS,
     "as_of_date_max_lines": 15, "disabled_rules": [],
 }
@@ -128,7 +135,7 @@ NEGATION_WINDOW_RE = re.compile(
     re.IGNORECASE,
 )
 CLAUSE_SPLIT_RE = re.compile(r"[.;!?:,]|\b(?:but|yet|however|although|though)\b", re.IGNORECASE)
-INLINE_CODE_RE = re.compile(r"`[^`]+`")
+INLINE_CODE_RE = re.compile(r"`([^`]+)`")
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 HR_RE = re.compile(r"^\s*(?:[-*_]\s*){3,}$")
@@ -152,6 +159,16 @@ def _excerpt(text, max_len=140):
 
 def _finding(rule_id, severity, line, excerpt, message):
     return {"rule_id": rule_id, "severity": severity, "line": line, "excerpt": excerpt, "message": message}
+
+
+def _drop_code(text):
+    """Remove inline code spans: used where a span is an identifier, not report wording."""
+    return INLINE_CODE_RE.sub("", text)
+
+
+def _unwrap_code(text):
+    """Keep the contents of inline code spans: a figure or date in backticks is still stated."""
+    return INLINE_CODE_RE.sub(r"\1", text)
 
 
 def _strip_md(text):
@@ -355,7 +372,7 @@ def parse_markdown(text):
 
 def _find_line_for_pattern(block, regex):
     for line_no, text in block["lines"]:
-        if regex.search(INLINE_CODE_RE.sub("", text)):
+        if regex.search(_unwrap_code(text)):
             return line_no, text
     return block["start_line"], block["lines"][0][1]
 
@@ -390,7 +407,7 @@ def _check_unsourced_figures(doc, cfg):
     for block in doc["blocks"]:
         if block["kind"] == "footnote" or (block["section_title"] and sources_re.search(block["section_title"])):
             continue
-        cleaned = INLINE_CODE_RE.sub("", block["text"])
+        cleaned = _unwrap_code(block["text"])
         if not CITATION_RE.search(cleaned) and QUANTITATIVE_RE.search(cleaned):
             line_no, line_text = _find_line_for_pattern(block, QUANTITATIVE_RE)
             findings.append(_finding("unsourced_figures", "error", line_no, _excerpt(line_text), "Quantitative claim without a citation marker in the same block (add a Markdown link, footnote [^1], or 'Source:' citation)."))
@@ -398,7 +415,7 @@ def _check_unsourced_figures(doc, cfg):
     for table in doc["tables"]:
         if table["has_source_below"] or (table["section_title"] and sources_re.search(table["section_title"])):
             continue
-        if any(QUANTITATIVE_RE.search(INLINE_CODE_RE.sub("", row["raw"])) for row in table["rows"]):
+        if any(QUANTITATIVE_RE.search(_unwrap_code(row["raw"])) for row in table["rows"]):
             findings.append(_finding("unsourced_figures", "error", table["start_line"], _excerpt(" | ".join(table["header"])), "Table contains quantitative figures without a 'Source:' line directly below it."))
     return findings
 
@@ -410,7 +427,7 @@ def _check_relative_dates(doc, cfg):
         if block["kind"] == "footnote":
             continue
         for line_no, line_text in block["lines"]:
-            cleaned = INLINE_CODE_RE.sub("", line_text)
+            cleaned = _drop_code(line_text)
             for rx in compiled:
                 m = rx.search(cleaned)
                 if m:
@@ -436,7 +453,7 @@ def _check_promissory_language(doc, cfg):
         if block["kind"] == "footnote":
             continue
         for line_no, line_text in block["lines"]:
-            cleaned = INLINE_CODE_RE.sub("", line_text)
+            cleaned = _drop_code(line_text)
             for rx in compiled:
                 for m in rx.finditer(cleaned):
                     if _is_negated(cleaned, m.start(), m.group(0)):
@@ -454,7 +471,7 @@ def _check_price_target_horizon(doc, cfg):
     for block in doc["blocks"]:
         if block["kind"] == "footnote":
             continue
-        cleaned = INLINE_CODE_RE.sub("", block["text"])
+        cleaned = _unwrap_code(block["text"])
         if PRICE_TARGET_OR_RETURN_RE.search(cleaned) and not HORIZON_OR_DATE_RE.search(cleaned):
             line_no, line_text = _find_line_for_pattern(block, PRICE_TARGET_OR_RETURN_RE)
             findings.append(_finding(

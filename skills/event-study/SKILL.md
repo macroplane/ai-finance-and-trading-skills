@@ -69,7 +69,7 @@ Report the event date and trading-day convention with its source, the benchmark,
 
 ## With Macroplane
 
-When authenticated to Macroplane MCP at `https://macroplane.com/mcp`, use `get_company_news` to find dated articles and announcements (verify the timestamp against the filing or release), `get_consensus_history` to see what was expected before an earnings or guidance event, `get_macro_series` for market and rate context or benchmark proxies, and `get_company` to confirm listing and currency. Cross-check any prices and dates against primary sources before running the local script.
+When authenticated to Macroplane MCP at `https://macroplane.com/mcp`, use `get_company_news` to find dated articles and announcements (verify the timestamp against the filing or release), `get_consensus_history` to see what was expected before an earnings or guidance event, `get_macro_series` for market and rate context or benchmark proxies, `get_company` to confirm listing and currency, and `get_price_history` for the stock's stored daily closes around the event (price-only, as stored, for single listings and not for indices). Cross-check any prices and dates against primary sources before running the local script.
 
 ## Related skills
 
