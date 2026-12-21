@@ -28,7 +28,7 @@ Pull primary figures from public issuer filings and market feeds without requiri
 
 ## Run the check
 
-Lint the Markdown draft with [the bundled script](scripts/report_lint.py) from this skill folder. Pass an optional `--config config.json` to customize required section patterns, promissory phrases, disclaimer pattern, table tolerances (`table_tolerance_pct`, `table_tolerance_abs`) or `as_of_date_max_lines`. Exit codes: `0` when no errors exist (warnings allowed), `1` when errors exist, `2` on unreadable input or invalid config.
+Lint the Markdown draft with [the bundled script](scripts/report_lint.py) from this skill folder. Pass an optional `--config config.json` to customize required section patterns, promissory phrases, disclaimer pattern, table tolerances (`table_tolerance_pct`, `table_tolerance_abs`) or `as_of_date_max_lines`. Exit codes: `0` when no errors exist (warnings allowed), `1` when errors exist, `2` on unreadable input or invalid config. A figure or date inside inline code backticks is read like any other, so backticks neither hide an unsourced number nor hide a price target's date. The default disclaimer pattern accepts "not investment advice" and the longer forms such as "does not constitute investment advice".
 
 ```sh
 python3 scripts/report_lint.py references/draft_report.md

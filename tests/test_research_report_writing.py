@@ -279,6 +279,58 @@ No extra disclaimer here.
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertEqual(json.loads(proc.stdout)["counts"]["warning"], 1)
 
+    def _report(self, summary, closing="This note is not investment advice."):
+        return f"""\
+# Code Span And Disclaimer Fixture
+As of 2026-03-15
+
+## Summary
+{summary}
+
+## Thesis Evidence
+Qualitative evidence only.
+
+## Valuation
+Method described without numeric claims.
+
+## Risks
+Named customer risk.
+
+## What Would Change the View
+Contract cancellation.
+
+## Sources
+{closing}
+"""
+
+    def test_disclaimer_accepts_common_wordings(self):
+        for wording in (
+            "This note is not investment advice.",
+            "This note does not constitute investment advice, a recommendation or an offer to buy any security.",
+            "This note should not be construed as financial advice.",
+            "It is not intended as investment advice.",
+            "Readers should not\nrely on it; it is not to be relied upon as investment advice.",
+        ):
+            res = RL.lint_report(self._report("Neutral view.", wording))
+            self.assertEqual(res["findings"], [], msg=wording)
+        missing = RL.lint_report(self._report("Neutral view.", "We give great investment advice."))
+        self.assertEqual([f["rule_id"] for f in missing["findings"]], ["disclaimer_placement"])
+        self.assertEqual(missing["findings"][0]["severity"], "error")
+
+    def test_figures_and_dates_inside_code_spans_are_read(self):
+        # A date in backticks still gives the price target its horizon.
+        dated = "The price target is `$1,090` by `2027-05-05` (Source: author model)."
+        self.assertEqual(RL.lint_report(self._report(dated))["findings"], [])
+        # A figure in backticks is still a figure and needs a citation.
+        res = RL.lint_report(self._report("The shares closed at `$817.66`."))
+        self.assertEqual([(f["rule_id"], f["line"]) for f in res["findings"]], [("unsourced_figures", 5)])
+        # A price target hidden in backticks with no horizon is still flagged.
+        res = RL.lint_report(self._report("We set a `price target` of `$1,090` (Source: author model)."))
+        self.assertEqual([f["rule_id"] for f in res["findings"]], ["price_target_horizon"])
+        # Identifiers in backticks are not report wording.
+        names = "The `today` field and the `guaranteed` flag come from the feed, and `limit: 50` caps the page."
+        self.assertEqual(RL.lint_report(self._report(names))["findings"], [])
+
     def test_false_positive_resistance_paragraphs(self):
         # Every paragraph below must trigger ZERO findings across all 8 rules.
         md = """\

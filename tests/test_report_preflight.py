@@ -65,6 +65,58 @@ class ReportPreflightTest(unittest.TestCase):
         self.assertEqual(rules(result), ["unsourced-figure"])
         self.assertIn("paragraph 2", result["findings"][0]["message"])
 
+    def test_table_source_line_may_follow_a_blank_line(self):
+        table = "| Case | Value |\n| --- | ---: |\n| Base | $52 |\n| Bear | $31 |"
+        document = clean_document()
+        document["sections"][0]["spec"]["markdown"] = f"{table}\n\nSource: author model."
+        self.assertEqual(report_preflight.check(document)["findings"], [])
+        document["sections"][0]["spec"]["markdown"] = f"{table}\nSource: author model."
+        self.assertEqual(report_preflight.check(document)["findings"], [])
+        document["sections"][0]["spec"]["markdown"] = f"{table}\n\n*Sources*: author model."
+        self.assertEqual(report_preflight.check(document)["findings"], [])
+        # A source line further down, or below plain prose, does not cover the figures.
+        document["sections"][0]["spec"]["markdown"] = f"{table}\n\nOrders lead.\n\nSource: author model."
+        self.assertEqual(rules(report_preflight.check(document)), ["unsourced-figure"])
+        document["sections"][0]["spec"]["markdown"] = "Shares trade on 12x earnings.\n\nSource: author model."
+        self.assertEqual(rules(report_preflight.check(document)), ["unsourced-figure"])
+
+    def test_sources_section_is_exempt_from_the_figure_check(self):
+        document = clean_document()
+        document["sections"][3]["spec"]["markdown"] = "Fiscal 2025 annual report, revenue of $420 million."
+        self.assertEqual(rules(report_preflight.check(document)), ["unsourced-figure"])
+        document["sections"][3]["title"] = "Sources, method and disclaimer"
+        self.assertEqual(report_preflight.check(document)["findings"], [])
+
+    def test_ignored_tickers_and_unknown_metrics(self):
+        document = clean_document()
+        document["sections"][1] = {"id": "risk", "kind": "table",
+                                   "data_source": {"type": "supply_chain_risk", "tickers": ["NWC"]}}
+        result = report_preflight.check(document)
+        self.assertEqual(rules(result, "warning"), ["tickers-ignored"])
+        self.assertIn("basket_id", result["findings"][0]["message"])
+        document["sections"][1]["data_source"] = {"type": "macro_series", "tickers": ["NWC"], "metrics": ["DGS10"]}
+        result = report_preflight.check(document)
+        self.assertEqual(rules(result), ["tickers-ignored"])
+        self.assertNotIn("basket_id", result["findings"][0]["message"])
+
+        document["sections"][1]["data_source"] = {
+            "type": "company_financials", "tickers": ["NWC"],
+            "metrics": ["total_revenue", "Operating_Income", "gross_profit", "eps_diluted", "ebitda", 7],
+        }
+        result = report_preflight.check(document)
+        self.assertEqual(rules(result, "warning"), ["data-source-metric-unknown"])
+        self.assertEqual(result["counts"]["error"], 0)
+        message = result["findings"][0]["message"]
+        self.assertIn("did not accept ebitda, 7 ", message)
+        self.assertIn("operating_income", message)
+        document["sections"][1]["data_source"] = {"type": "valuation_history", "tickers": ["NWC"], "metrics": ["pe", "p/s"]}
+        self.assertEqual(report_preflight.check(document)["findings"], [])
+
+    def test_live_section_needs_no_spec(self):
+        document = clean_document()
+        self.assertNotIn("spec", document["sections"][1])
+        self.assertEqual(report_preflight.check(document)["findings"], [])
+
     def test_refresh_budget_counts_recipes_and_market_sources_only(self):
         document = clean_document()
         live = [{"id": f"r{i}", "kind": "table", "query_recipe": "return {rows: []};"} for i in range(12)]
