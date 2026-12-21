@@ -1,0 +1,14 @@
+{
+  "company": "Northwind Components (synthetic)",
+  "period": "FY2025",
+  "currency_unit": "USD millions",
+  "revenue": 400,
+  "operating_income": 60,
+  "decremental_margin_pct": 45,
+  "customers": [
+    {"name": "Harbor Cloud", "share_pct": 35, "basis": "disclosed"},
+    {"name": "Cedar Systems", "share_pct": 15, "basis": "disclosed"},
+    {"name": "Elm Mobile", "share_pct": 8, "basis": "estimated"}
+  ],
+  "shock": {"customer": "Harbor Cloud", "change_pct": -30}
+}

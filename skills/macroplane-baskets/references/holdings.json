@@ -1,0 +1,11 @@
+{
+  "name": "Grid Buildout (synthetic)",
+  "effective_weighting": "custom",
+  "holdings": [
+    {"ticker": "NWTR", "name": "Northwind Transformers", "side": "long", "weight_pct": 30, "change_6m_pct": 20, "volatility_90d_pct": 38.0},
+    {"ticker": "HBCB", "name": "Harbor Cable", "side": "long", "weight_pct": 25, "change_6m_pct": -10, "volatility_90d_pct": 41.5},
+    {"ticker": "CDSW", "name": "Cedar Switchgear", "side": "long", "weight_pct": 20, "change_6m_pct": 5, "volatility_90d_pct": 29.3},
+    {"ticker": "ELMT", "name": "Elm Turbines", "side": "long", "weight_pct": 15, "change_6m_pct": null, "volatility_90d_pct": null},
+    {"ticker": "DNUT", "name": "Dune Utilities", "side": "short", "weight_pct": 10, "change_6m_pct": -30, "volatility_90d_pct": 52.0}
+  ]
+}
