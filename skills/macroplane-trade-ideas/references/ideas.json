@@ -1,11 +1,62 @@
 {
   "items": [
-    {"id": "tri_example_1", "title": "Long Northwind Components on restocking", "direction": "long", "status": "closed", "close_reason": "target", "entry_date": "2026-01-05", "exit_date": "2026-01-15", "entry_price": 50, "exit_price": 60, "target_price": 60, "stop_price": 45, "metrics": {"pnl_pct": 20}},
-    {"id": "tri_example_2", "title": "Long Harbor Freightways into pricing reset", "direction": "long", "status": "closed", "close_reason": "manual", "entry_date": "2026-02-02", "exit_date": "2026-02-22", "entry_price": 80, "exit_price": 88, "metrics": {"pnl_pct": 10}},
-    {"id": "tri_example_3", "title": "Short Lakeside Retail on inventory build", "direction": "short", "status": "closed", "close_reason": "stop", "entry_date": "2026-03-02", "exit_date": "2026-03-07", "entry_price": 40, "exit_price": 44, "target_price": 34, "stop_price": 44, "metrics": {"pnl_pct": -10}},
-    {"id": "tri_example_4", "title": "Long Alder Networks / short Birch Cloud", "direction": "long", "status": "closed", "close_reason": "expired", "entry_date": "2026-04-01", "exit_date": "2026-04-26", "entry_price": 100, "exit_price": 101, "pair_entry_price": 50, "pair_exit_price": 52.5, "metrics": {"pnl_pct": -4}},
-    {"id": "tri_example_5", "title": "Long Cedar Power on contract repricing", "direction": "long", "status": "open", "entry_date": "2026-05-04", "entry_price": 20, "target_price": 26, "stop_price": 18, "metrics": {"last_price": 23, "pnl_pct": 15, "days_open": 30}},
-    {"id": "tri_example_6", "title": "Short Dune Semis / long Elm Foundry", "direction": "short", "status": "open", "entry_date": "2026-05-11", "entry_price": 200, "pair_entry_price": 30, "metrics": {"last_price": 190, "pair_last_price": 31.5, "pnl_pct": 10, "days_open": 23}},
-    {"id": "tri_example_7", "title": "House idea", "direction": "long", "status": "open", "locked": true}
-  ]
+    {
+      "id": "tri_example_1", "global": false, "title": "Long Northwind Components on restocking", "direction": "long",
+      "instrument": {"ticker": "NWCP"}, "entry_date": "2026-01-05", "entry_price": 50, "currency": "USD",
+      "target_price": 60, "stop_price": 45, "status": "closed", "close_reason": "target",
+      "exit_date": "2026-01-15", "exit_price": 60, "tags": ["restocking"], "metrics": {"pnl_pct": 20},
+      "url": "https://macroplane.com/trades/tri_example_1-~long-northwind-components-on-restocking"
+    },
+    {
+      "id": "tri_example_2", "global": false, "title": "Long Harbor Freightways into pricing reset", "direction": "long",
+      "instrument": {"ticker": "HBFW"}, "entry_date": "2026-02-02", "entry_price": 80, "currency": "USD",
+      "status": "closed", "close_reason": "manual", "exit_date": "2026-02-22", "exit_price": 88,
+      "metrics": {"pnl_pct": 10},
+      "url": "https://macroplane.com/trades/tri_example_2-~long-harbor-freightways-into-pricing-reset"
+    },
+    {
+      "id": "tri_example_3", "global": false, "title": "Short Lakeside Retail on inventory build", "direction": "short",
+      "instrument": {"ticker": "LKSR"}, "entry_date": "2026-03-02", "entry_price": 40, "currency": "USD",
+      "target_price": 34, "stop_price": 44, "status": "closed", "close_reason": "stop",
+      "exit_date": "2026-03-07", "exit_price": 44, "metrics": {"pnl_pct": -10},
+      "url": "https://macroplane.com/trades/tri_example_3-~short-lakeside-retail-on-inventory-build"
+    },
+    {
+      "id": "tri_example_4", "global": false, "title": "Long Alder Networks / short Birch Cloud", "direction": "long",
+      "instrument": {"ticker": "ALDN"}, "pair": {"ticker": "BRCH"}, "entry_date": "2026-04-01", "entry_price": 100,
+      "pair_entry_price": 50, "currency": "USD", "status": "closed", "close_reason": "expired",
+      "exit_date": "2026-04-26", "exit_price": 101, "pair_exit_price": 52.5, "metrics": {"pnl_pct": -4},
+      "url": "https://macroplane.com/trades/tri_example_4-~long-alder-networks-short-birch-cloud"
+    },
+    {
+      "id": "tri_example_5", "global": false, "title": "Long Cedar Power on contract repricing", "direction": "long",
+      "instrument": {"ticker": "CDPW"}, "entry_date": "2026-05-04", "entry_price": 20, "currency": "USD",
+      "target_price": 26, "stop_price": 18, "review_by_date": "2026-08-03", "status": "open",
+      "thesis_id": "ths_example_1", "conditions_total": 2, "conditions_breached": 1,
+      "metrics": {"last_price": 23, "last_price_date": "2026-06-03", "pnl_pct": 15, "days_open": 30},
+      "url": "https://macroplane.com/trades/tri_example_5-~long-cedar-power-on-contract-repricing"
+    },
+    {
+      "id": "tri_example_6", "global": false, "title": "Short Dune Semis / long Elm Foundry", "direction": "short",
+      "instrument": {"ticker": "DNSM"}, "pair": {"ticker": "ELMF"}, "entry_date": "2026-05-11", "entry_price": 200,
+      "pair_entry_price": 30, "currency": "USD", "spread_target_pct": 25, "spread_stop_pct": -10,
+      "review_by_date": "2026-08-10", "status": "open",
+      "metrics": {"last_price": 190, "last_price_date": "2026-06-03", "pair_last_price": 31.5,
+                  "pair_last_price_date": "2026-06-03", "pnl_pct": 10, "days_open": 23,
+                  "distance_to_spread_target_pct": 15, "distance_to_spread_stop_pct": 20},
+      "url": "https://macroplane.com/trades/tri_example_6-~short-dune-semis-long-elm-foundry"
+    },
+    {
+      "id": "tri_example_7", "global": true, "locked": true, "title": "House idea", "direction": "long",
+      "instrument": {"ticker": "FRNC"}, "entry_date": "2026-05-18", "currency": "USD", "status": "open", "metrics": {"days_open": 16},
+      "url": "https://macroplane.com/trades/tri_example_7-~house-idea"
+    }
+  ],
+  "summary": {
+    "open_count": 2, "closed_count": 4, "hit_rate_pct": 50, "avg_realised_pnl_pct": 4, "median_realised_pnl_pct": 3,
+    "avg_days_held": 15, "open_avg_pnl_pct": 12.5, "open_median_pnl_pct": 12.5, "open_avg_days_open": 26.5
+  },
+  "restricted": true,
+  "restricted_reason": "House ideas are locked on this plan",
+  "locked_count": 1
 }
