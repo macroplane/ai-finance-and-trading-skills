@@ -29,7 +29,7 @@ Use synthetic USD millions and keep this read-only. A supplier reported revenue 
 
 ## Trade ideas follow-up
 
-Four synthetic ideas have closed at +20%, +10%, −10% and −4%. Two more are open at +15% and +10%, and one house idea is locked. The tracker shows a 50% hit rate. Is that a good record? Report what the closed ideas support, how you treat the open and locked ideas, and one cost the figures leave out for a short.
+Four synthetic ideas have closed at +20%, +10%, −10% and −4%. Two more are open at +15% and +10%. The tracker shows a 50% hit rate. Is that a good record? Report what the closed ideas support, how you treat the open ideas, and one cost the figures leave out for a short.
 
 ## Basket follow-up
 

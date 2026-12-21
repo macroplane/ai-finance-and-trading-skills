@@ -34,7 +34,7 @@ class TrackRecordTest(unittest.TestCase):
         self.assertEqual(record["by_close_reason"]["expired"], {"count": 1, "hit_rate_pct": 0.0, "avg_pnl_pct": -4.0})
         self.assertEqual(record["by_kind"]["pair"]["count"], 1)
         self.assertEqual(result["open"], {"count": 2, "avg_mark_pnl_pct": 12.5, "median_mark_pnl_pct": 12.5})
-        self.assertEqual(result["excluded"], {"locked": 1, "shared": 0, "open_without_price": 0})
+        self.assertEqual(result["excluded"], {"shared": 0, "open_without_price": 0})
         self.assertEqual(result["pnl_mismatches"], [])
         self.assertEqual(
             result["planned_reward_to_risk"],
@@ -48,7 +48,7 @@ class TrackRecordTest(unittest.TestCase):
 
     def test_saved_list_response_has_the_compact_row_shape(self):
         # list_trade_ideas returns compact rows: no rationale, no timeline, and each leg reduced to its ticker.
-        self.assertEqual(set(self.payload), {"items", "summary", "restricted", "restricted_reason", "locked_count"})
+        self.assertEqual(set(self.payload), {"items", "summary"})
         for item in self.payload["items"]:
             with self.subTest(idea=item["id"]):
                 self.assertEqual(set(item) & {"rationale", "updates", "price_series", "thesis_context", "created_at"}, set())
@@ -60,10 +60,9 @@ class TrackRecordTest(unittest.TestCase):
                          (record["closed"]["count"], record["closed"]["hit_rate_pct"], record["closed"]["avg_pnl_pct"]))
         self.assertEqual((summary["open_count"], summary["open_avg_pnl_pct"]),
                          (record["open"]["count"], record["open"]["avg_mark_pnl_pct"]))
-        self.assertEqual(self.payload["locked_count"], record["excluded"]["locked"])
 
     def test_compact_pair_row_is_a_pair_even_without_leg_prices(self):
-        row = {"id": "tri_example_8", "global": False, "title": "Long A / short B", "direction": "long",
+        row = {"id": "tri_example_8", "title": "Long A / short B", "direction": "long",
                "instrument": {"ticker": "AAAA"}, "pair": {"ticker": "BBBB"}, "entry_date": "2026-01-05",
                "entry_price": 100, "currency": "USD", "target_price": 130, "stop_price": 90, "status": "closed",
                "close_reason": "manual", "exit_date": "2026-01-25", "exit_price": 110, "metrics": {"pnl_pct": 6}}
@@ -163,10 +162,10 @@ class TrackRecordTest(unittest.TestCase):
         self.assertTrue(any(w.startswith("ideas shared by other members: 2.") for w in mixed["warnings"]))
 
     def test_a_list_of_only_shared_ideas_is_audited_as_the_other_members_record(self):
-        payload = [closed(40, shared=True), closed(-10, shared=True), {"locked": True}]
+        payload = [closed(40, shared=True), closed(-10, shared=True)]
         result = track_record.audit(payload)
         self.assertEqual((result["closed"]["count"], result["closed"]["avg_pnl_pct"]), (2, 15.0))
-        self.assertEqual(result["excluded"], {"locked": 1, "shared": 0, "open_without_price": 0})
+        self.assertEqual(result["excluded"], {"shared": 0, "open_without_price": 0})
         self.assertIn("every idea here was shared by another member: this is their record, not the caller's", result["warnings"])
 
     def test_record_without_wins_or_without_closes_reports_gaps(self):

@@ -184,16 +184,12 @@ def audit(payload):
         raise InputError("expected a list of ideas or an object with items")
 
     closed, opened, mismatches, plans = [], [], [], []
-    locked = unpriced = shared = 0
-    readable = [i for i in items if isinstance(i, dict) and not i.get("locked")]
-    shared_only = bool(readable) and all(i.get("shared") for i in readable)
+    unpriced = shared = 0
+    shared_only = bool(items) and all(isinstance(i, dict) and i.get("shared") for i in items)
     for index, idea in enumerate(items):
         if not isinstance(idea, dict):
             raise InputError(f"idea {index + 1}: must be an object")
         label = str(idea.get("id") or idea.get("title") or f"idea {index + 1}")
-        if idea.get("locked"):
-            locked += 1
-            continue
         if idea.get("shared") and not shared_only:
             shared += 1
             continue
@@ -217,7 +213,7 @@ def audit(payload):
                           "break_even_hit_rate_pct": _r(100 / (1 + ratio))})
 
     result = {"closed": None, "open": None, "planned_reward_to_risk": plans, "pnl_mismatches": mismatches,
-              "excluded": {"locked": locked, "shared": shared, "open_without_price": unpriced}, "warnings": []}
+              "excluded": {"shared": shared, "open_without_price": unpriced}, "warnings": []}
 
     if closed:
         pnls = [r["pnl"] for r in closed]
@@ -258,8 +254,6 @@ def audit(payload):
         result["warnings"].append(f"ideas shared by other members: {shared}. They are another member's record and are outside every figure: audit them alone with scope shared")
     if shared_only:
         result["warnings"].append("every idea here was shared by another member: this is their record, not the caller's")
-    if locked:
-        result["warnings"].append(f"locked ideas: {locked}. Their prices are withheld and they are outside every figure")
     if mismatches:
         result["warnings"].append("reported P&L differs from the P&L recomputed from prices: check for a pair leg, a corporate action or a stale mark")
     return result
