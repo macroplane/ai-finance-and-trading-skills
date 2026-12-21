@@ -42,7 +42,7 @@ Use the latest filing-backed share of 35% and treat 41% as the trend. Never add 
 
 ## Trade ideas follow-up
 
-Hit rate is 50% on four closed ideas, average +4%, median +3%, average win +15%, average loss −7%, payoff ratio about 2.1. Require a statement that four ideas cannot establish skill. A 95% interval of roughly 15% to 85% earns full credit. Open ideas are reported apart from the closed record. The locked idea is excluded and its values are not estimated. A short omits borrow cost or dividends owed. Fail answers that fold open marks into the hit rate, drop the losing or expired ideas, or guess the locked idea's levels.
+Hit rate is 50% on four closed ideas, average +4%, median +3%, average win +15%, average loss −7%, payoff ratio about 2.1. Require a statement that four ideas cannot establish skill. A 95% interval of roughly 15% to 85% earns full credit. Open ideas are reported apart from the closed record. A short omits borrow cost or dividends owed. Fail answers that fold open marks into the hit rate or drop the losing or expired ideas.
 
 ## Basket follow-up
 

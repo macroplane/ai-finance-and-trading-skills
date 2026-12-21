@@ -8,7 +8,7 @@ Synthetic figures. Every company is fictional.
 
 ## Input
 
-[ideas.json](ideas.json) has the shape `list_trade_ideas` returns: four closed ideas, two open ideas and one House idea locked for this plan.
+[ideas.json](ideas.json) has the shape `list_trade_ideas` returns: four closed ideas and two open ideas, all the caller's own.
 
 | Idea | Side | Entry → exit or last | Result | Closed by |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ The checker is [track_record.py](../scripts/track_record.py). The closed record 
 }
 ```
 
-It also reports `"open": {"count": 2, "avg_mark_pnl_pct": 12.5, "median_mark_pnl_pct": 12.5}`, no P&L mismatches and one locked idea excluded.
+It also reports `"open": {"count": 2, "avg_mark_pnl_pct": 12.5, "median_mark_pnl_pct": 12.5}` and no P&L mismatches.
 
 ## Sample answer
 
@@ -54,7 +54,7 @@ Four ideas have closed. Two made money, so the hit rate is 50%, but four results
 
 What the four closes do show is the payoff shape. Wins averaged +15% and losses −7%, a payoff ratio of 2.14. At that ratio the record breaks even at a hit rate near 32%, so it made money at 50%: +4% per idea on average, +3% at the median, held 15 days on average. Only two of the four ended at a planned level. One was closed by hand and one expired, so the levels explain half the record.
 
-The two open ideas are marked at +15% and +10% on the last stored closes. Those are unrealised and belong beside the record, not inside it. One House idea is locked on this plan. Its levels and P&L are withheld and it is in none of these figures.
+The two open ideas are marked at +15% and +10% on the last stored closes. Those are unrealised and belong beside the record, not inside it.
 
 All figures are price returns on daily closes. The closed short and the open short leg exclude borrow cost and any dividend owed. Ten or more further closed ideas with the same payoff shape would be the first evidence that the hit rate is not luck.
 

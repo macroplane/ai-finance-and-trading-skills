@@ -34,7 +34,7 @@ class TrackRecordTest(unittest.TestCase):
         self.assertEqual(record["by_close_reason"]["expired"], {"count": 1, "hit_rate_pct": 0.0, "avg_pnl_pct": -4.0})
         self.assertEqual(record["by_kind"]["pair"]["count"], 1)
         self.assertEqual(result["open"], {"count": 2, "avg_mark_pnl_pct": 12.5, "median_mark_pnl_pct": 12.5})
-        self.assertEqual(result["excluded"], {"locked": 1, "shared": 0, "open_without_price": 0})
+        self.assertEqual(result["excluded"], {"shared": 0, "open_without_price": 0})
         self.assertEqual(result["pnl_mismatches"], [])
         self.assertEqual(
             result["planned_reward_to_risk"],
@@ -96,10 +96,10 @@ class TrackRecordTest(unittest.TestCase):
         self.assertTrue(any(w.startswith("ideas shared by other members: 2.") for w in mixed["warnings"]))
 
     def test_a_list_of_only_shared_ideas_is_audited_as_the_other_members_record(self):
-        payload = [closed(40, shared=True), closed(-10, shared=True), {"locked": True}]
+        payload = [closed(40, shared=True), closed(-10, shared=True)]
         result = track_record.audit(payload)
         self.assertEqual((result["closed"]["count"], result["closed"]["avg_pnl_pct"]), (2, 15.0))
-        self.assertEqual(result["excluded"], {"locked": 1, "shared": 0, "open_without_price": 0})
+        self.assertEqual(result["excluded"], {"shared": 0, "open_without_price": 0})
         self.assertIn("every idea here was shared by another member: this is their record, not the caller's", result["warnings"])
 
     def test_record_without_wins_or_without_closes_reports_gaps(self):
